@@ -26,9 +26,9 @@ async function api(path, body, opts = {}) {
 function toast(msg) {
   const t = $("toast");
   t.textContent = msg;
-  t.hidden = false;
+  t.classList.add("show");
   clearTimeout(toast.timer);
-  toast.timer = setTimeout(() => (t.hidden = true), 2500);
+  toast.timer = setTimeout(() => t.classList.remove("show"), 2500);
 }
 
 // ---------- WebSocket (ต่อใหม่เองทุก 1 วินาที) ----------
@@ -38,10 +38,12 @@ function connectWs() {
   ws.onopen = () => setDot("l-server", true);
   ws.onmessage = (ev) => {
     state = JSON.parse(ev.data);
+    setLink("ok");
     render(state);
   };
   ws.onclose = async () => {
     setDot("l-server", false);
+    if (state) setLink("down"); // เคยต่อได้แล้วหลุด (ครั้งแรกยังเป็น "กำลังเชื่อมต่อ")
     stopHold(); // หลุดระหว่างกดค้าง → หยุดทันที (ฝั่งรถหมดอายุเองใน ~1 วินาทีอยู่แล้ว)
     if (await needsLogin()) return showLogin();
     setTimeout(connectWs, 1000);
@@ -54,6 +56,32 @@ function setDot(id, on) {
   $(id).classList.toggle("on", !!on);
 }
 
+const LINK_TEXT = {
+  wait: ["กำลังเชื่อมต่อ…", "รอการตอบกลับจากเซิร์ฟเวอร์ของรถ"],
+  down: ["ขาดการเชื่อมต่อกับเซิร์ฟเวอร์", "รถหยุดเองแล้ว กำลังเชื่อมต่อใหม่…"],
+};
+function setLink(st) {
+  if (document.body.dataset.link === st) return;
+  document.body.dataset.link = st;
+  if (LINK_TEXT[st]) {
+    document.querySelector(".link-title").textContent = LINK_TEXT[st][0];
+    document.querySelector(".link-sub").textContent = LINK_TEXT[st][1];
+  }
+}
+
+// เปลี่ยนข้อความเฉพาะเมื่อค่าเปลี่ยน; animate=true ให้กระพริบเบาๆ บอกว่าค่าเปลี่ยน
+function setText(el, text, animate = false) {
+  if (el.textContent === text) return;
+  el.textContent = text;
+  if (animate) {
+    el.classList.remove("tick");
+    void el.offsetWidth;
+    el.classList.add("tick");
+  }
+}
+
+const RANGE_MAX_CM = 200; // สเกลแถบระยะ (ขีด 25 / 60 cm ตรงกับ distClass)
+
 function distClass(d) {
   if (d === null || d === undefined) return "gray";
   if (d >= 60) return "green";
@@ -62,11 +90,15 @@ function distClass(d) {
 }
 
 const PHASES = {
-  IDLE: "-", CRUISE: "เดินหน้า", SLOW: "ชะลอ", BACKUP: "ถอยหลบ", TURN: "หมุนหาทาง", HALT: "หยุดรอ",
+  IDLE: "พัก", CRUISE: "เดินหน้า", SLOW: "ชะลอ", BACKUP: "ถอยหลบ", TURN: "หมุนหาทาง", HALT: "หยุดรอ",
 };
 
 function render(s) {
+  const body = document.body;
+  body.dataset.mode = s.mode;
+  body.toggleAttribute("data-estop", !!s.estop);
   $("sim-badge").hidden = !s.simulation;
+  $("ugv-off").hidden = s.ugv.connected;
   setDot("l-ugv", s.ugv.connected);
   setDot("l-sensor", s.sensor.connected);
   setDot("l-camera", s.camera.connected);
@@ -74,21 +106,22 @@ function render(s) {
   $("pir-alert").hidden = !s.sensor.pir;
 
   const d = s.sensor.distance_cm;
-  const dist = $("dist");
-  dist.textContent = d === null ? "ไม่ทราบ" : `${d.toFixed(0)} cm`;
-  dist.className = "big " + distClass(d);
+  const known = d !== null && d !== undefined;
+  setText($("dist"), known ? d.toFixed(0) : "ไม่ทราบ");
+  $("dist-unit").hidden = !known;
+  document.querySelector(".range").dataset.level = distClass(d);
+  $("dist-bar").style.transform = `scaleX(${known ? Math.min(d, RANGE_MAX_CM) / RANGE_MAX_CM : 0})`;
 
-  $("mode").textContent = s.estop ? "หยุดฉุกเฉิน" : s.mode === "auto" ? "ออโต้" : "มือ";
-  $("mode").className = "big " + (s.estop ? "red" : "");
-  $("auto-phase").textContent = PHASES[s.auto.phase] || s.auto.phase;
-  $("auto-reason").textContent = s.auto.reason;
+  setText($("mode"), s.estop ? "หยุดฉุกเฉิน" : s.mode === "auto" ? "ออโต้" : "ขับเอง", true);
+  setText($("auto-phase"), PHASES[s.auto.phase] || s.auto.phase, true);
+  setText($("auto-reason"), s.auto.reason);
 
   const v = s.vehicle || {};
-  $("battery").textContent = v.battery_v != null ? `${v.battery_v.toFixed(2)} V` : "ไม่มีข้อมูล";
-  $("tilt").textContent =
-    v.roll != null || v.pitch != null
-      ? `เอียง ${v.roll != null ? v.roll.toFixed(1) : "-"}° / ${v.pitch != null ? v.pitch.toFixed(1) : "-"}°`
-      : "ไม่มีข้อมูล";
+  const deg = (x) => (x != null ? `${x.toFixed(1).replace("-", "\u2212")}°` : "-");
+  setText($("battery"), v.battery_v != null ? `${v.battery_v.toFixed(2)} V` : "ไม่มีข้อมูล");
+  setText($("tilt"), v.roll != null || v.pitch != null ? `${deg(v.roll)} / ${deg(v.pitch)}` : "ไม่มีข้อมูล");
+  $("battery").classList.toggle("empty", v.battery_v == null);
+  $("tilt").classList.toggle("empty", v.roll == null && v.pitch == null);
 
   const manual = s.mode === "manual" && !s.estop;
   document.querySelectorAll(".dir").forEach((b) => (b.disabled = !manual));

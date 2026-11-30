@@ -2,14 +2,20 @@
 <html lang="th">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#151a18">
   <title>ควบคุมรถ UGV</title>
+  <link rel="preload" href="/static/plex-thai-600.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/plex-latin-600.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/style.css">
 </head>
-<body>
+<body data-link="wait" data-mode="manual">
   <header class="top">
-    <h1>รถ UGV</h1>
-    <span id="sim-badge" class="badge" hidden>โหมดจำลอง</span>
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="13" width="19" height="6.5" rx="3.25"/><circle cx="7" cy="16.25" r="1.4"/><circle cx="12" cy="16.25" r="1.4"/><circle cx="17" cy="16.25" r="1.4"/><path d="M7 13V9.5h10V13M12 9.5V5.5h4"/></svg>
+      <h1>UGV</h1>
+      <span id="sim-badge" class="badge" hidden>โหมดจำลอง</span>
+    </div>
     <ul class="lights" aria-label="สถานะการเชื่อมต่อ">
       <li><i id="l-ugv" class="dot"></i>รถ</li>
       <li><i id="l-sensor" class="dot"></i>เซ็นเซอร์</li>
@@ -18,39 +24,68 @@
     </ul>
   </header>
 
-  <main>
-    <section class="video">
-      <img id="video" alt="ภาพกล้องสด">
-      <div id="no-cam" class="overlay" hidden>ไม่มีสัญญาณกล้อง</div>
-      <div id="pir-alert" class="pir" hidden>⚠ ตรวจพบความเคลื่อนไหว</div>
-    </section>
+  <main class="shell">
+    <div class="view">
+      <section class="video" aria-label="ภาพกล้อง">
+        <img id="video" alt="ภาพกล้องสด">
+        <div class="hud" aria-hidden="true"><i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i><i class="reticle"></i></div>
+        <div class="hud-top">
+          <span class="live"><i></i>สด</span>
+          <span id="ugv-off" class="chip warn" hidden>รถไม่เชื่อมต่อ</span>
+          <b id="mode" class="chip mode-chip">-</b>
+        </div>
+        <div id="pir-alert" class="pir" role="alert" hidden><i></i>ตรวจพบความเคลื่อนไหวข้างหน้า</div>
+        <div class="range" data-level="gray">
+          <span class="range-label">ระยะข้างหน้า</span>
+          <span class="range-read"><b id="dist">--</b><small id="dist-unit">cm</small></span>
+          <span class="meter" aria-hidden="true"><i id="dist-bar"></i><em class="t25"></em><em class="t60"></em></span>
+        </div>
+        <div id="no-cam" class="overlay" hidden>
+          <strong>ไม่มีสัญญาณกล้อง</strong>
+          <span>ระยะและการบังคับยังใช้งานได้ ตรวจสายกล้องหรือรอให้ต่อใหม่</span>
+        </div>
+        <div class="overlay estop-overlay" aria-hidden="true">
+          <strong>หยุดฉุกเฉินอยู่</strong>
+          <span>กดรีเซ็ตเพื่อกลับมาขับได้อีกครั้ง</span>
+        </div>
+        <div class="overlay link-overlay" aria-hidden="true">
+          <strong class="link-title">กำลังเชื่อมต่อ…</strong>
+          <span class="link-sub">รอการตอบกลับจากเซิร์ฟเวอร์ของรถ</span>
+        </div>
+      </section>
 
-    <section class="panels">
-      <div class="panel"><span class="label">ระยะข้างหน้า</span>
-        <b id="dist" class="big gray">ไม่ทราบ</b></div>
-      <div class="panel"><span class="label">โหมด</span>
-        <b id="mode" class="big">-</b></div>
-      <div class="panel wide"><span class="label">ออโต้</span>
-        <b id="auto-phase">-</b> <span id="auto-reason" class="muted"></span></div>
-      <div class="panel"><span class="label">แบตเตอรี่รถ</span>
-        <b id="battery">ไม่มีข้อมูล</b></div>
-      <div class="panel"><span class="label">มุมเอียง</span>
-        <b id="tilt">ไม่มีข้อมูล</b></div>
-    </section>
+      <section class="panels" aria-label="ข้อมูลรถ">
+        <div class="panel"><span class="label">แบตเตอรี่</span>
+          <b id="battery" class="val">ไม่มีข้อมูล</b></div>
+        <div class="panel"><span class="label">มุมเอียง ข้าง / หน้า</span>
+          <b id="tilt" class="val">ไม่มีข้อมูล</b></div>
+        <div class="panel auto"><span class="label">ออโต้</span>
+          <span class="val"><b id="auto-phase">-</b> <span id="auto-reason" class="muted"></span></span></div>
+      </section>
+    </div>
 
-    <section class="modes">
-      <button id="btn-manual" class="mode" data-mode="manual">โหมดมือ</button>
-      <button id="btn-auto" class="mode" data-mode="auto">โหมดออโต้</button>
-    </section>
+    <div class="rail">
+      <section class="modes" aria-label="เลือกโหมด">
+        <span class="seg-thumb" aria-hidden="true"></span>
+        <button id="btn-manual" class="mode" data-mode="manual">ขับเอง</button>
+        <button id="btn-auto" class="mode" data-mode="auto">ออโต้</button>
+      </section>
 
-    <section class="dpad" id="dpad" aria-label="ปุ่มบังคับ (กดค้าง)">
-      <button class="dir up" data-l="1" data-r="1" aria-label="เดินหน้า">▲<small>W</small></button>
-      <button class="dir left" data-l="-0.7" data-r="0.7" aria-label="เลี้ยวซ้าย">◀<small>A</small></button>
-      <button class="dir stop" data-l="0" data-r="0" aria-label="หยุด">■<small>Space</small></button>
-      <button class="dir right" data-l="0.7" data-r="-0.7" aria-label="เลี้ยวขวา">▶<small>D</small></button>
-      <button class="dir down" data-l="-1" data-r="-1" aria-label="ถอย">▼<small>S</small></button>
-    </section>
-    <p class="hint muted">กดค้างเพื่อขับ ปล่อยแล้วรถหยุดทันที</p>
+      <section class="dpad" id="dpad" aria-label="ปุ่มบังคับ (กดค้าง)">
+        <button class="dir up" data-l="1" data-r="1" aria-label="เดินหน้า"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg><small>W</small></button>
+        <button class="dir left" data-l="-0.7" data-r="0.7" aria-label="เลี้ยวซ้าย"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><small>A</small></button>
+        <button class="dir stop" data-l="0" data-r="0" aria-label="หยุด"><span class="stop-label">หยุด</span><small>Space</small></button>
+        <button class="dir right" data-l="0.7" data-r="-0.7" aria-label="เลี้ยวขวา"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><small>D</small></button>
+        <button class="dir down" data-l="-1" data-r="-1" aria-label="ถอย"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg><small>S</small></button>
+      </section>
+      <p class="hint">กดค้างเพื่อขับ ปล่อยแล้วรถหยุดทันที</p>
+
+      <footer class="estop-bar">
+        <button id="reset" class="reset" hidden>รีเซ็ต</button>
+        <button id="estop" class="estop"><span>หยุดฉุกเฉิน</span></button>
+      </footer>
+    </div>
+
     <section id="devices" class="card devices" hidden>
       <h2>อุปกรณ์</h2>
       <p id="dev-status" class="muted"></p>
@@ -60,23 +95,21 @@
       <label class="row">เซ็นเซอร์
         <input id="dev-sensor" placeholder="เช่น http://192.168.43.60 (ว่าง = ค้นหาเอง)" autocomplete="off">
       </label>
-      <div class="btns"><button id="dev-save">บันทึก IP</button><button id="dev-scan">ค้นหาอุปกรณ์</button></div>
+      <div class="btns"><button id="dev-save" class="btn primary">บันทึก IP</button><button id="dev-scan" class="btn">ค้นหาอุปกรณ์</button></div>
     </section>
   </main>
 
-  <footer class="estop-bar">
-    <button id="reset" class="reset" hidden>รีเซ็ต</button>
-    <button id="estop" class="estop">หยุดฉุกเฉิน</button>
-  </footer>
   <div id="login" class="login" hidden>
-    <form id="login-form" class="card">
-      <h2>ใส่รหัสผ่าน</h2>
-      <input id="login-pw" type="password" placeholder="รหัสผ่าน" autocomplete="current-password" required>
-      <button type="submit">เข้าสู่ระบบ</button>
-      <p id="login-err" class="red" hidden></p>
+    <form id="login-form" class="card login-card">
+      <svg class="brand-mark big" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="13" width="19" height="6.5" rx="3.25"/><circle cx="7" cy="16.25" r="1.4"/><circle cx="12" cy="16.25" r="1.4"/><circle cx="17" cy="16.25" r="1.4"/><path d="M7 13V9.5h10V13M12 9.5V5.5h4"/></svg>
+      <h2>เข้าสู่ระบบควบคุมรถ</h2>
+      <p class="muted">ใส่รหัสผ่านที่ตั้งไว้กับรถคันนี้</p>
+      <input id="login-pw" type="password" placeholder="รหัสผ่าน" autocomplete="current-password" aria-label="รหัสผ่าน" required>
+      <p id="login-err" class="err" role="alert" hidden></p>
+      <button type="submit" class="btn primary">เข้าสู่ระบบ</button>
     </form>
   </div>
-  <div id="toast" class="toast" hidden></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="/static/app.js"></script>
 </body>
 </html>
