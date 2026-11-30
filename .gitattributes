@@ -1,0 +1,4 @@
+# start.bat ต้องเป็น CRLF: ถ้าเป็น LF แล้วมีภาษาไทย cmd.exe จะอ่านบรรทัดผิดและสคริปต์พัง (รวมถึงไฟล์จาก Download ZIP)
+*.bat text eol=crlf
+# สคริปต์ shell ต้องเป็น LF เสมอ แม้ clone บน Windows
+*.sh  text eol=lf

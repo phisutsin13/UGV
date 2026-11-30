@@ -39,6 +39,7 @@ def parse_status(data: Any) -> dict | None:
 class UgvClient(Protocol):
     async def send_speed(self, left: float, right: float) -> bool: ...
     async def get_status(self) -> dict | None: ...
+    async def send_raw(self, payload: dict) -> dict | None: ...
 
 
 class HttpUgvClient:
@@ -65,6 +66,17 @@ class HttpUgvClient:
         except Exception:
             return None
 
+    async def send_raw(self, payload: dict) -> dict | None:
+        """ส่งคำสั่ง JSON ใดๆ ให้รถ คืนคำตอบ (dict) ถ้าส่งสำเร็จ ไม่สำเร็จ = None"""
+        r = await self._call(payload)
+        if r is None:
+            return None
+        try:
+            data = r.json()
+        except Exception:
+            return {"raw": r.text[:200]}
+        return data if isinstance(data, dict) else {"raw": data}
+
     async def aclose(self) -> None:
         await self._http.aclose()
 
@@ -80,3 +92,6 @@ class SimUgvClient:
     async def get_status(self) -> dict | None:
         w = self.world
         return {"battery_v": round(w.battery_v, 2), "roll": w.roll, "pitch": w.pitch}
+
+    async def send_raw(self, payload: dict) -> dict | None:
+        return {"sim": True, "echo": payload}

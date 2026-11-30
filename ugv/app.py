@@ -36,6 +36,28 @@ class DriveBody(BaseModel):
     right: float = Field(ge=-1, le=1)
 
 
+class SpeedBody(BaseModel):
+    level: Literal["slow", "middle", "fast"]
+
+
+class LightsBody(BaseModel):
+    io4: bool | None = None
+    io5: bool | None = None
+
+
+class GimbalBody(BaseModel):
+    pan: float = Field(ge=-180, le=180)
+    tilt: float = Field(ge=-30, le=90)
+
+
+class SteadyBody(BaseModel):
+    on: bool
+
+
+class RawBody(BaseModel):
+    cmd: dict = Field(max_length=20)
+
+
 def create_app(settings: Settings) -> FastAPI:
     robot = RobotService(settings)
     auth = Auth(settings.password)
@@ -94,6 +116,42 @@ def create_app(settings: Settings) -> FastAPI:
     async def drive(body: DriveBody):
         robot.manual_drive(body.left, body.right)
         return {"ok": True}
+
+    async def _run(coro):
+        try:
+            ok = await coro
+        except ValueError as e:
+            raise HTTPException(409, str(e))
+        if not ok:
+            raise HTTPException(502, "รถไม่ตอบสนอง")
+        return {"ok": True}
+
+    @app.post("/api/speed", dependencies=guard)
+    async def speed(body: SpeedBody):
+        robot.set_speed(body.level)
+        return {"ok": True}
+
+    @app.post("/api/lights", dependencies=guard)
+    async def lights(body: LightsBody):
+        return await _run(robot.set_lights(body.io4, body.io5))
+
+    @app.post("/api/gimbal", dependencies=guard)
+    async def gimbal(body: GimbalBody):
+        return await _run(robot.set_gimbal(body.pan, body.tilt))
+
+    @app.post("/api/steady", dependencies=guard)
+    async def steady(body: SteadyBody):
+        return await _run(robot.set_steady(body.on))
+
+    @app.post("/api/raw", dependencies=guard)
+    async def raw(body: RawBody):
+        try:
+            reply = await robot.send_raw(body.cmd)
+        except ValueError as e:
+            raise HTTPException(409, str(e))
+        if reply is None:
+            raise HTTPException(502, "รถไม่ตอบสนอง")
+        return {"ok": True, "reply": reply}
 
     @app.post("/api/devices", dependencies=guard)
     async def devices(body: DevicesBody):

@@ -1,4 +1,4 @@
-# UGV Control — ควบคุมรถตีนตะขาบ Waveshare UGV01 ผ่านหน้าเว็บ
+# UGV Control — ควบคุมรถตีนตะขาบ Waveshare UGV09 ผ่านหน้าเว็บ
 
 โปรแกรม Python (FastAPI) รันบนคอม/มือถือ Android เป็นตัวกลางระหว่างหน้าเว็บกับรถ:
 

@@ -19,6 +19,9 @@ Mode = Literal["manual", "auto"]
 _HOST = r"[A-Za-z0-9](?:[A-Za-z0-9.-]{0,251}[A-Za-z0-9])?(?::\d{1,5})?"
 _HOST_RE = re.compile(rf"^{_HOST}$")
 _URL_RE = re.compile(rf"^http://{_HOST}$")
+SPEED_LEVELS = {"slow": 0.35, "middle": 0.65, "fast": 1.0}
+PAN_RANGE = (-180, 180)
+TILT_RANGE = (-30, 90)
 AUTO_PERIOD_S = 0.1
 STATUS_PERIOD_S = 1.0
 
@@ -44,6 +47,9 @@ class DynamicUgvClient:
 
     async def get_status(self) -> dict | None:
         return await self._inner.get_status() if self._inner else None
+
+    async def send_raw(self, payload: dict) -> dict | None:
+        return await self._inner.send_raw(payload) if self._inner else None
 
     async def aclose(self) -> None:
         for c in [*self._retired, *([self._inner] if self._inner else [])]:
@@ -75,6 +81,10 @@ class RobotService:
             cruise=min(0.25, ms), slow=min(0.12, ms), turn=min(0.2, ms), stale_s=settings.sensor_stale_s
         )
         self.mode: Mode = "manual"
+        self.speed_level = "fast"
+        self.lights = {"io4": False, "io5": False}
+        self.gimbal = {"pan": 0, "tilt": 0, "steady": False}
+        self.last_reply: dict | None = None
         self._auto_state = AutoState()
         self._auto_reason = "โหมดมือ"
         self.vehicle: dict | None = None
@@ -251,7 +261,43 @@ class RobotService:
 
     def manual_drive(self, left: float, right: float) -> None:
         if self.mode == "manual":
-            self.drive.set_manual(left, right)
+            cap = self.settings.max_speed * SPEED_LEVELS[self.speed_level]  # ระดับความเร็ว = เพดานความเร็วมือ
+            clip = lambda v: max(-cap, min(cap, v))
+            self.drive.set_manual(clip(left), clip(right))
+
+    def set_speed(self, level: str) -> None:
+        if level not in SPEED_LEVELS:
+            raise ValueError("ระดับความเร็วไม่ถูกต้อง")
+        self.speed_level = level
+
+    async def send_raw(self, payload: dict) -> dict | None:
+        """ส่งคำสั่งดิบถึงรถ (หยุดฉุกเฉินอยู่ = ไม่ส่ง) และเก็บคำตอบล่าสุดไว้โชว์ในหน้าเว็บ"""
+        if self.drive.estopped:
+            raise ValueError("หยุดฉุกเฉินอยู่ ต้องรีเซ็ตก่อน")
+        reply = await self.client.send_raw(payload)
+        self.last_reply = {"cmd": payload, "reply": reply, "ok": reply is not None}
+        return reply
+
+    async def set_lights(self, io4: bool | None = None, io5: bool | None = None) -> bool:
+        new = {"io4": self.lights["io4"] if io4 is None else io4, "io5": self.lights["io5"] if io5 is None else io5}
+        ok = await self.send_raw({"T": 132, "IO4": 255 if new["io4"] else 0, "IO5": 255 if new["io5"] else 0}) is not None
+        if ok:
+            self.lights = new
+        return ok
+
+    async def set_gimbal(self, pan: float, tilt: float) -> bool:
+        pan = int(max(PAN_RANGE[0], min(PAN_RANGE[1], pan)))
+        tilt = int(max(TILT_RANGE[0], min(TILT_RANGE[1], tilt)))
+        ok = await self.send_raw({"T": 133, "X": pan, "Y": tilt, "SPD": 0, "ACC": 0}) is not None
+        if ok:
+            self.gimbal.update(pan=pan, tilt=tilt)
+        return ok
+
+    async def set_steady(self, on: bool) -> bool:
+        ok = await self.send_raw({"T": 137, "s": 1 if on else 0, "y": 0}) is not None
+        if ok:
+            self.gimbal["steady"] = on
+        return ok
 
     def estop(self) -> None:
         self.drive.estop()
@@ -301,6 +347,10 @@ class RobotService:
                     for n in ("ugv", "sensor")
                 },
             },
+            "speed": self.speed_level,
+            "lights": self.lights,
+            "gimbal": self.gimbal,
+            "last_reply": self.last_reply,
             "vehicle": {
                 "available": v is not None,
                 "battery_v": v["battery_v"] if v else None,
