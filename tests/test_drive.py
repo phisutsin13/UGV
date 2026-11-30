@@ -138,3 +138,28 @@ async def test_command_change_is_sent_immediately_not_at_next_heartbeat():
         await task
     except asyncio.CancelledError:
         pass
+
+
+async def test_manual_expiry_stops_near_timeout_not_next_heartbeat():
+    """heartbeat ช้า (5 วิ) แต่คำสั่งมือหมดอายุ 0.3 วิ → ต้องส่งหยุดราว 0.3 วิ ไม่ใช่รอ 5 วิ"""
+    fake, clock = FakeClient(), None
+    d = DriveController(fake, 0.3, 5.0, 0.3)  # ใช้นาฬิกาจริง
+    task = asyncio.create_task(d.run())
+    await asyncio.sleep(0.05)
+    d.set_manual(0.2, 0.2)
+    await asyncio.sleep(0.15)
+    assert fake.calls[-1] == (0.2, 0.2)
+    await asyncio.sleep(0.4)  # รวม ~0.6 วิ เกินเวลาหมดอายุ แต่ไม่ถึง heartbeat
+    assert fake.calls[-1] == (0, 0)
+    task.cancel()
+    try:
+        await task
+    except asyncio.CancelledError:
+        pass
+
+
+async def test_speeds_are_rounded_to_3_decimals():
+    d, fake, _ = make(max_speed=0.5)
+    d.set_auto(0.17857142857142858, -0.123456)
+    await d.tick()
+    assert fake.calls[-1] == (0.179, -0.123)
