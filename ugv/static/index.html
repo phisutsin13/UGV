@@ -3,80 +3,193 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>ควบคุมรถ UGV</title>
-  <link rel="stylesheet" href="/static/style.css">
+  <meta name="theme-color" content="#0a0e15">
+  <title>UGV Control Panel</title>
+  <link rel="stylesheet" href="/static/style.css?v=2">
 </head>
 <body>
-  <header class="top">
-    <h1>รถ UGV</h1>
-    <span id="sim-badge" class="badge" hidden>โหมดจำลอง</span>
-    <ul class="lights" aria-label="สถานะการเชื่อมต่อ">
-      <li><i id="l-ugv" class="dot"></i>รถ</li>
-      <li><i id="l-sensor" class="dot"></i>เซ็นเซอร์</li>
-      <li><i id="l-camera" class="dot"></i>กล้อง</li>
-      <li><i id="l-server" class="dot"></i>เซิร์ฟเวอร์</li>
-    </ul>
-  </header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-cam" viewBox="0 0 24 24"><rect x="2.5" y="6" width="14" height="12" rx="2.5"/><path d="M16.5 10.5 21.5 8v8l-5-2.5"/><circle cx="9.5" cy="12" r="2.5"/></symbol>
+    <symbol id="i-control" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3"/></symbol>
+    <symbol id="i-gauge" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6M9 9h2"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+    <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor"/></symbol>
+    <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+    <symbol id="i-pad" viewBox="0 0 24 24"><path d="M6.5 7h11a4.5 4.5 0 0 1 4.4 5.4l-.9 4.4a2.6 2.6 0 0 1-4.5 1.2L14.6 16H9.4L7.5 18a2.6 2.6 0 0 1-4.5-1.2l-.9-4.4A4.5 4.5 0 0 1 6.5 7z"/><path d="M7.5 10v4M5.5 12h4"/><circle cx="15.5" cy="11" r=".9" fill="currentColor"/><circle cx="17.5" cy="13" r=".9" fill="currentColor"/></symbol>
+    <symbol id="i-radar" viewBox="0 0 24 24"><path d="M12 4v16M9 20h6"/><circle cx="12" cy="8" r="1.6"/><path d="M8.5 4.8a5 5 0 0 0 0 6.4M15.5 4.8a5 5 0 0 1 0 6.4M5.6 2.5a9 9 0 0 0 0 11M18.4 2.5a9 9 0 0 1 0 11"/></symbol>
+    <symbol id="i-roll" viewBox="0 0 24 24"><circle cx="12" cy="13" r="6"/><path d="M3 13h3M18 13h3M12 13l3-3M7 5.5 9 4M17 5.5 15 4"/><path d="M8 17h8"/></symbol>
+    <symbol id="i-pitch" viewBox="0 0 24 24"><path d="M3 14.5 21 9.5M9 10a4.5 4.5 0 0 1 6 0"/><circle cx="12" cy="12" r="1.4"/><path d="M14 18.5a7 7 0 0 0 6-4"/></symbol>
+    <symbol id="i-motion" viewBox="0 0 24 24"><circle cx="13" cy="4.5" r="1.8"/><path d="M9 21l2.5-6 2.5 2v4M11.5 15l1-6 3 3 3 1M12.5 9 9 10l-2 3"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+    <symbol id="i-chev-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol>
+    <symbol id="i-chev-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-chev-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+    <symbol id="i-chev-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18.5A2 2 0 0 0 3.5 21.5h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" fill="currentColor" stroke="none"/><path d="M12 9v5" stroke="#d62a2a" stroke-width="2.4"/><circle cx="12" cy="17.6" r="1.4" fill="#d62a2a" stroke="none"/></symbol>
+    <symbol id="i-chip" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></symbol>
+  </defs>
+</svg>
 
-  <main>
-    <section class="video">
-      <img id="video" alt="ภาพกล้องสด">
-      <div id="no-cam" class="overlay" hidden>ไม่มีสัญญาณกล้อง</div>
-      <div id="pir-alert" class="pir" hidden>⚠ ตรวจพบความเคลื่อนไหว</div>
+<div class="shell">
+  <aside class="side">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3 42 13.5v21L24 45 6 34.5v-21z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><path d="M16 17v9a5 5 0 0 0 10 0v-9M33 18.5a6 6 0 1 0 0 11" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>
+      <div><b>UGV</b><span>Control Panel</span></div>
+    </div>
+    <nav class="nav" aria-label="เมนู">
+      <a href="#live" data-view="live" class="active"><svg><use href="#i-cam"/></svg><span>Live View</span></a>
+      <a href="#control" data-view="control"><svg><use href="#i-control"/></svg><span>Control</span></a>
+      <a href="#status" data-view="status"><svg><use href="#i-gauge"/></svg><span>Status</span></a>
+      <a href="#logs" data-view="logs"><svg><use href="#i-doc"/></svg><span>Logs</span></a>
+      <hr>
+      <a href="#settings" data-view="settings"><svg><use href="#i-gear"/></svg><span>Settings</span></a>
+    </nav>
+    <div class="side-foot">
+      <span class="pill-dot" id="l-ugv"></span>
+      <div><b id="ugv-conn-text">Disconnected</b><span id="ugv-name">UGV-01</span></div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <span id="sim-badge" class="badge" hidden>SIMULATION</span>
+      <div class="online"><span class="pill-dot" id="l-server"></span><span id="online-text">Offline</span></div>
+      <span class="vsep"></span>
+      <svg class="ico wifi" id="wifi-ico"><use href="#i-wifi"/></svg>
+      <div class="clock"><b id="clock-time">--:--:--</b><span id="clock-date"></span></div>
+      <span class="vsep"></span>
+      <button class="icon-btn" id="btn-fullscreen" aria-label="เต็มจอ"><svg><use href="#i-full"/></svg></button>
+    </header>
+
+    <!-- ================= DASHBOARD ================= -->
+    <section class="view dash" id="view-dash">
+      <div class="card video" id="video-card">
+        <img id="video" alt="ภาพกล้องสด">
+        <div class="rec"><i></i><span id="rec-label">LIVE</span><b id="rec-time">00:00:00</b></div>
+        <button class="icon-btn glass vid-full" id="btn-video-full" aria-label="ขยายภาพกล้อง"><svg><use href="#i-full"/></svg></button>
+        <div id="no-cam" class="overlay" hidden><svg><use href="#i-cam"/></svg>ไม่มีสัญญาณกล้อง</div>
+        <div id="pir-alert" class="pir" hidden><svg><use href="#i-motion"/></svg>ตรวจพบความเคลื่อนไหว</div>
+        <div id="auto-chip" class="auto-chip" hidden><span>AUTO</span><b id="auto-phase">-</b><em id="auto-reason"></em></div>
+      </div>
+
+      <div class="card sensors" id="card-status">
+        <div class="card-head">
+          <svg class="ico"><use href="#i-chip"/></svg><h2>Sensor Status</h2>
+          <span class="status-pill" id="sensor-pill"><i></i><span>Normal</span></span>
+        </div>
+        <div class="sgrid">
+          <div class="cell"><svg class="ico big"><use href="#i-radar"/></svg>
+            <div><b class="val" id="dist">--</b><span>Obstacle</span><div class="bar"><i id="dist-bar"></i></div></div></div>
+          <div class="cell"><div class="batt" id="batt-ico"><i id="batt-fill"></i></div>
+            <div><b class="val" id="battery">--</b><span>Battery</span></div></div>
+          <div class="cell"><svg class="ico big"><use href="#i-roll"/></svg>
+            <div><b class="val" id="roll">--</b><span>Roll</span></div></div>
+          <div class="cell"><svg class="ico big"><use href="#i-pitch"/></svg>
+            <div><b class="val" id="pitch">--</b><span>Pitch</span></div></div>
+        </div>
+        <ul class="links">
+          <li><span class="pill-dot" id="l-ugv2"></span>รถ</li>
+          <li><span class="pill-dot" id="l-sensor"></span>เซ็นเซอร์</li>
+          <li><span class="pill-dot" id="l-camera"></span>กล้อง</li>
+          <li><span class="pill-dot" id="l-pir"></span>PIR</li>
+        </ul>
+      </div>
+
+      <div class="card control" id="card-control">
+        <div class="card-head">
+          <svg class="ico"><use href="#i-pad"/></svg><h2>Control</h2>
+          <div class="seg" role="group" aria-label="โหมด">
+            <button id="btn-manual" class="mode" data-mode="manual">Manual</button>
+            <button id="btn-auto" class="mode" data-mode="auto">Auto</button>
+          </div>
+        </div>
+        <div class="ctrl-body">
+          <div class="dpad" id="dpad" aria-label="ปุ่มบังคับ (กดค้าง)">
+            <button class="dir up" data-l="1" data-r="1" aria-label="เดินหน้า"><svg><use href="#i-chev-up"/></svg><small>W</small></button>
+            <button class="dir left" data-l="-0.7" data-r="0.7" aria-label="เลี้ยวซ้าย"><svg><use href="#i-chev-left"/></svg><small>A</small></button>
+            <button class="dir stop" data-l="0" data-r="0" aria-label="หยุด"><i class="sq"></i><small>Space</small></button>
+            <button class="dir right" data-l="0.7" data-r="-0.7" aria-label="เลี้ยวขวา"><svg><use href="#i-chev-right"/></svg><small>D</small></button>
+            <button class="dir down" data-l="-1" data-r="-1" aria-label="ถอย"><svg><use href="#i-chev-down"/></svg><small>S</small></button>
+          </div>
+          <div class="ctrl-sep"></div>
+          <div class="quick">
+            <button class="dir qbtn" data-l="1" data-r="1"><svg><use href="#i-up"/></svg>Forward</button>
+            <button class="dir qbtn" data-l="0" data-r="0"><i class="sq"></i>Stop</button>
+            <button class="dir qbtn" data-l="-1" data-r="-1"><svg><use href="#i-down"/></svg>Backward</button>
+            <p class="hint">กดค้างเพื่อขับ · ปล่อยแล้วหยุดทันที</p>
+          </div>
+        </div>
+        <div class="motors"><span>L</span><div class="mbar"><i id="m-left"></i></div><span>R</span><div class="mbar"><i id="m-right"></i></div></div>
+      </div>
+
+      <div class="card log" id="card-log">
+        <div class="card-head">
+          <svg class="ico"><use href="#i-doc"/></svg><h2>Log</h2>
+          <a href="#logs" class="view-all">View All <svg><use href="#i-arrow-right"/></svg></a>
+        </div>
+        <ul class="log-list" id="log-mini"></ul>
+      </div>
+
+      <div class="actions">
+        <button id="reset" class="reset" disabled><svg><use href="#i-reset"/></svg>Reset</button>
+        <button id="estop" class="estop" aria-label="หยุดฉุกเฉิน" title="หยุดฉุกเฉิน"><svg><use href="#i-warn"/></svg><span>Emergency Stop</span></button>
+      </div>
     </section>
 
-    <section class="panels">
-      <div class="panel"><span class="label">ระยะข้างหน้า</span>
-        <b id="dist" class="big gray">ไม่ทราบ</b></div>
-      <div class="panel"><span class="label">โหมด</span>
-        <b id="mode" class="big">-</b></div>
-      <div class="panel wide"><span class="label">ออโต้</span>
-        <b id="auto-phase">-</b> <span id="auto-reason" class="muted"></span></div>
-      <div class="panel"><span class="label">แบตเตอรี่รถ</span>
-        <b id="battery">ไม่มีข้อมูล</b></div>
-      <div class="panel"><span class="label">มุมเอียง</span>
-        <b id="tilt">ไม่มีข้อมูล</b></div>
+    <!-- ================= LOGS ================= -->
+    <section class="view page" id="view-logs" hidden>
+      <div class="card">
+        <div class="card-head">
+          <svg class="ico"><use href="#i-doc"/></svg><h2>Event Log</h2>
+          <button class="ghost" id="log-clear">ล้าง</button>
+        </div>
+        <ul class="log-list full" id="log-full"></ul>
+      </div>
     </section>
 
-    <section class="modes">
-      <button id="btn-manual" class="mode" data-mode="manual">โหมดมือ</button>
-      <button id="btn-auto" class="mode" data-mode="auto">โหมดออโต้</button>
+    <!-- ================= SETTINGS ================= -->
+    <section class="view page" id="view-settings" hidden>
+      <div class="card devices" id="devices">
+        <div class="card-head"><svg class="ico"><use href="#i-gear"/></svg><h2>อุปกรณ์</h2></div>
+        <p id="dev-status" class="muted"></p>
+        <p id="dev-sim" class="muted" hidden>อยู่ในโหมดจำลอง — ไม่ต้องตั้งค่า IP (ตั้ง <code>UGV_SIMULATION=false</code> ใน <code>.env</code> เพื่อใช้รถจริง)</p>
+        <div id="dev-form">
+          <label class="row">IP รถ
+            <input id="dev-ugv" inputmode="decimal" placeholder="เช่น 192.168.43.20 (ว่าง = ค้นหาเอง)" autocomplete="off">
+          </label>
+          <label class="row">เซ็นเซอร์
+            <input id="dev-sensor" placeholder="เช่น http://192.168.43.60 (ว่าง = ค้นหาเอง)" autocomplete="off">
+          </label>
+          <div class="btns"><button id="dev-save" class="primary">บันทึก IP</button><button id="dev-scan" class="ghost">ค้นหาอุปกรณ์</button></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><svg class="ico"><use href="#i-pad"/></svg><h2>ปุ่มลัดคีย์บอร์ด</h2></div>
+        <ul class="keys">
+          <li><kbd>W</kbd><kbd>↑</kbd> เดินหน้า</li><li><kbd>S</kbd><kbd>↓</kbd> ถอย</li>
+          <li><kbd>A</kbd><kbd>←</kbd> เลี้ยวซ้าย</li><li><kbd>D</kbd><kbd>→</kbd> เลี้ยวขวา</li>
+          <li><kbd>Space</kbd> หยุด</li>
+        </ul>
+      </div>
     </section>
-
-    <section class="dpad" id="dpad" aria-label="ปุ่มบังคับ (กดค้าง)">
-      <button class="dir up" data-l="1" data-r="1" aria-label="เดินหน้า">▲<small>W</small></button>
-      <button class="dir left" data-l="-0.7" data-r="0.7" aria-label="เลี้ยวซ้าย">◀<small>A</small></button>
-      <button class="dir stop" data-l="0" data-r="0" aria-label="หยุด">■<small>Space</small></button>
-      <button class="dir right" data-l="0.7" data-r="-0.7" aria-label="เลี้ยวขวา">▶<small>D</small></button>
-      <button class="dir down" data-l="-1" data-r="-1" aria-label="ถอย">▼<small>S</small></button>
-    </section>
-    <p class="hint muted">กดค้างเพื่อขับ ปล่อยแล้วรถหยุดทันที</p>
-    <section id="devices" class="card devices" hidden>
-      <h2>อุปกรณ์</h2>
-      <p id="dev-status" class="muted"></p>
-      <label class="row">IP รถ
-        <input id="dev-ugv" inputmode="decimal" placeholder="เช่น 192.168.43.20 (ว่าง = ค้นหาเอง)" autocomplete="off">
-      </label>
-      <label class="row">เซ็นเซอร์
-        <input id="dev-sensor" placeholder="เช่น http://192.168.43.60 (ว่าง = ค้นหาเอง)" autocomplete="off">
-      </label>
-      <div class="btns"><button id="dev-save">บันทึก IP</button><button id="dev-scan">ค้นหาอุปกรณ์</button></div>
-    </section>
-  </main>
-
-  <footer class="estop-bar">
-    <button id="reset" class="reset" hidden>รีเซ็ต</button>
-    <button id="estop" class="estop">หยุดฉุกเฉิน</button>
-  </footer>
-  <div id="login" class="login" hidden>
-    <form id="login-form" class="card">
-      <h2>ใส่รหัสผ่าน</h2>
-      <input id="login-pw" type="password" placeholder="รหัสผ่าน" autocomplete="current-password" required>
-      <button type="submit">เข้าสู่ระบบ</button>
-      <p id="login-err" class="red" hidden></p>
-    </form>
   </div>
-  <div id="toast" class="toast" hidden></div>
-  <script src="/static/app.js"></script>
+</div>
+
+<div id="login" class="login" hidden>
+  <form id="login-form" class="card">
+    <div class="brand"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3 42 13.5v21L24 45 6 34.5v-21z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><path d="M16 17v9a5 5 0 0 0 10 0v-9M33 18.5a6 6 0 1 0 0 11" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg><div><b>UGV</b><span>Control Panel</span></div></div>
+    <h2>ใส่รหัสผ่าน</h2>
+    <input id="login-pw" type="password" placeholder="รหัสผ่าน" autocomplete="current-password" required>
+    <button type="submit" class="primary">เข้าสู่ระบบ</button>
+    <p id="login-err" class="red" hidden></p>
+  </form>
+</div>
+<div id="toast" class="toast" hidden></div>
+<script src="/static/app.js?v=2"></script>
 </body>
 </html>
