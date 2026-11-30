@@ -2,6 +2,8 @@
 chcp 65001 >nul
 rem รันโปรแกรมควบคุมรถ UGV (Windows) ครั้งแรกสร้าง venv + ติดตั้งให้เอง ล้มแล้วเริ่มใหม่เอง
 cd /d "%~dp0"
+rem ให้ Python ใช้ UTF-8 เสมอ ไม่งั้นพิมพ์ภาษาไทยลงไฟล์/log แล้วโปรแกรมล้ม (UnicodeEncodeError)
+set "PYTHONUTF8=1"
 
 set "PY=python"
 where py >nul 2>nul && set "PY=py -3"
