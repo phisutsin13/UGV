@@ -4,12 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>ควบคุมรถ UGV</title>
+  <meta name="theme-color" content="#0b0e12">
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
   <header class="top">
-    <h1>รถ UGV</h1>
-    <span id="sim-badge" class="badge" hidden>โหมดจำลอง</span>
+    <div class="brand"><span class="logo"></span><h1>UGV</h1><span class="sub">ศูนย์ควบคุม</span>
+      <span id="sim-badge" class="badge" hidden>โหมดจำลอง</span></div>
     <ul class="lights" aria-label="สถานะการเชื่อมต่อ">
       <li><i id="l-ugv" class="dot"></i>รถ</li>
       <li><i id="l-sensor" class="dot"></i>เซ็นเซอร์</li>
@@ -19,71 +20,77 @@
   </header>
 
   <main>
-    <section class="video">
-      <img id="video" alt="ภาพกล้องสด">
-      <div id="no-cam" class="overlay" hidden>ไม่มีสัญญาณกล้อง</div>
-      <div id="pir-alert" class="pir" hidden>⚠ ตรวจพบความเคลื่อนไหว</div>
-    </section>
+    <div class="col">
+      <section class="video">
+        <img id="video" alt="ภาพกล้องสด">
+        <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+        <span class="rec"><i></i>LIVE</span>
+        <div id="no-cam" class="overlay" hidden>ไม่มีสัญญาณกล้อง</div>
+        <div id="pir-alert" class="pir" hidden>⚠ ตรวจพบความเคลื่อนไหว</div>
+      </section>
 
-    <section class="panels">
-      <div class="panel"><span class="label">ระยะข้างหน้า</span>
-        <b id="dist" class="big gray">ไม่ทราบ</b></div>
-      <div class="panel"><span class="label">โหมด</span>
-        <b id="mode" class="big">-</b></div>
-      <div class="panel wide"><span class="label">ออโต้</span>
-        <b id="auto-phase">-</b> <span id="auto-reason" class="muted"></span></div>
-      <div class="panel"><span class="label">แบตเตอรี่รถ</span>
-        <b id="battery">ไม่มีข้อมูล</b></div>
-      <div class="panel"><span class="label">มุมเอียง</span>
-        <b id="tilt">ไม่มีข้อมูล</b></div>
-    </section>
+      <section class="tiles">
+        <div class="tile"><span class="label">ระยะข้างหน้า</span><b id="dist" class="val gray">ไม่ทราบ</b>
+          <span class="bar"><i id="dist-bar"></i></span></div>
+        <div class="tile"><span class="label">แบตเตอรี่</span><b id="battery" class="val">ไม่มีข้อมูล</b></div>
+        <div class="tile"><span class="label">มุมเอียง</span><b id="rp" class="val">ไม่มีข้อมูล</b></div>
+        <div class="tile"><span class="label">สถานะ</span><b id="mode" class="val">-</b>
+          <span class="auto"><b id="auto-phase">-</b> <span id="auto-reason"></span></span></div>
+      </section>
+    </div>
 
-    <section class="modes">
-      <button id="btn-manual" class="mode" data-mode="manual">โหมดมือ</button>
-      <button id="btn-auto" class="mode" data-mode="auto">โหมดออโต้</button>
-    </section>
+    <div class="col">
+      <section class="card">
+        <div class="seg modes" role="group" aria-label="โหมด">
+          <button id="btn-manual" class="mode" data-mode="manual">โหมดมือ</button>
+          <button id="btn-auto" class="mode" data-mode="auto">โหมดออโต้</button>
+        </div>
+        <div class="dpad" id="dpad" aria-label="ปุ่มบังคับ (กดค้าง)">
+          <button class="dir up" data-l="1" data-r="1" aria-label="เดินหน้า"><svg viewBox="0 0 24 24" class="ic" style="transform:rotate(0deg)"><path d="M6 15l6-6 6 6"/></svg><small>W</small></button>
+          <button class="dir left" data-l="-0.7" data-r="0.7" aria-label="เลี้ยวซ้าย"><svg viewBox="0 0 24 24" class="ic" style="transform:rotate(-90deg)"><path d="M6 15l6-6 6 6"/></svg><small>A</small></button>
+          <button class="dir stop" data-l="0" data-r="0" aria-label="หยุด"><i class="sq"></i><small>SPACE</small></button>
+          <button class="dir right" data-l="0.7" data-r="-0.7" aria-label="เลี้ยวขวา"><svg viewBox="0 0 24 24" class="ic" style="transform:rotate(90deg)"><path d="M6 15l6-6 6 6"/></svg><small>D</small></button>
+          <button class="dir down" data-l="-1" data-r="-1" aria-label="ถอย"><svg viewBox="0 0 24 24" class="ic" style="transform:rotate(180deg)"><path d="M6 15l6-6 6 6"/></svg><small>S</small></button>
+        </div>
+        <p class="hint">กดค้างเพื่อขับ · ปล่อยแล้วรถหยุดทันที</p>
+        <div class="field"><span class="label">ความเร็ว</span>
+          <div class="seg" id="speed">
+            <button data-v="slow">ช้า</button><button data-v="middle">กลาง</button><button data-v="fast">เร็ว</button>
+          </div></div>
+      </section>
+    </div>
 
-    <section class="dpad" id="dpad" aria-label="ปุ่มบังคับ (กดค้าง)">
-      <button class="dir up" data-l="1" data-r="1" aria-label="เดินหน้า">▲<small>W</small></button>
-      <button class="dir left" data-l="-0.7" data-r="0.7" aria-label="เลี้ยวซ้าย">◀<small>A</small></button>
-      <button class="dir stop" data-l="0" data-r="0" aria-label="หยุด">■<small>Space</small></button>
-      <button class="dir right" data-l="0.7" data-r="-0.7" aria-label="เลี้ยวขวา">▶<small>D</small></button>
-      <button class="dir down" data-l="-1" data-r="-1" aria-label="ถอย">▼<small>S</small></button>
-    </section>
-    <p class="hint muted">กดค้างเพื่อขับ ปล่อยแล้วรถหยุดทันที</p>
-    <section class="card ctl">
-      <h2>ความเร็ว</h2>
-      <div class="seg" id="speed">
-        <button data-v="slow">ช้า</button><button data-v="middle">กลาง</button><button data-v="fast">เร็ว</button>
-      </div>
-      <h2>ไฟ / กล้อง</h2>
-      <div class="seg">
-        <button id="io4" class="tog">ไฟหน้า (IO4)</button>
-        <button id="io5" class="tog">ไฟหัวกล้อง (IO5)</button>
-        <button id="steady" class="tog">Steady</button>
-      </div>
-      <label class="row">ส่ายกล้อง (Pan) <output id="pan-v">0</output>°
-        <input id="pan" type="range" min="-180" max="180" step="5" value="0"></label>
-      <label class="row">ก้มเงย (Tilt) <output id="tilt-v">0</output>°
-        <input id="tilt" type="range" min="-30" max="90" step="5" value="0"></label>
-      <div class="btns"><button id="cam-center">กล้องกลับตรงกลาง</button><button id="lights-off">ปิดไฟทั้งหมด</button></div>
-    </section>
-    <section class="card ctl">
-      <h2>ส่งคำสั่ง JSON</h2>
-      <div class="send"><input id="raw" placeholder='เช่น {"T":130}' autocomplete="off"><button id="raw-send">ส่ง</button></div>
-      <pre id="raw-out" class="muted">ผลตอบกลับจะแสดงที่นี่</pre>
-    </section>
-    <section id="devices" class="card devices" hidden>
-      <h2>อุปกรณ์</h2>
-      <p id="dev-status" class="muted"></p>
-      <label class="row">IP รถ
-        <input id="dev-ugv" inputmode="decimal" placeholder="เช่น 192.168.43.20 (ว่าง = ค้นหาเอง)" autocomplete="off">
-      </label>
-      <label class="row">เซ็นเซอร์
-        <input id="dev-sensor" placeholder="เช่น http://192.168.43.60 (ว่าง = ค้นหาเอง)" autocomplete="off">
-      </label>
-      <div class="btns"><button id="dev-save">บันทึก IP</button><button id="dev-scan">ค้นหาอุปกรณ์</button></div>
-    </section>
+    <div class="tools">
+      <section class="card">
+        <h2>ไฟ &amp; กล้อง</h2>
+        <div class="seg">
+          <button id="io4" class="tog">ไฟหน้า</button>
+          <button id="io5" class="tog">ไฟกล้อง</button>
+          <button id="steady" class="tog">Steady</button>
+        </div>
+        <label class="slider"><span><em>ส่าย</em><b><output id="pan-v">0</output>°</b></span>
+          <input id="pan" type="range" min="-180" max="180" step="5" value="0"></label>
+        <label class="slider"><span><em>ก้มเงย</em><b><output id="tilt-v">0</output>°</b></span>
+          <input id="tilt" type="range" min="-30" max="90" step="5" value="0"></label>
+        <div class="seg"><button id="cam-center">กล้องตรงกลาง</button><button id="lights-off">ปิดไฟทั้งหมด</button></div>
+      </section>
+
+      <section class="card">
+        <h2>คำสั่ง JSON</h2>
+        <div class="send"><input id="raw" placeholder='{"T":130}' autocomplete="off" spellcheck="false"><button id="raw-send">ส่ง</button></div>
+        <pre id="raw-out">ผลตอบกลับจะแสดงที่นี่</pre>
+      </section>
+
+      <section id="devices" class="card devices" hidden>
+        <h2>อุปกรณ์</h2>
+        <p id="dev-status" class="muted"></p>
+        <label class="field"><span class="label">IP รถ</span>
+          <input id="dev-ugv" inputmode="decimal" placeholder="192.168.43.20 (ว่าง = ค้นหาเอง)" autocomplete="off"></label>
+        <label class="field"><span class="label">เซ็นเซอร์</span>
+          <input id="dev-sensor" placeholder="http://192.168.43.60 (ว่าง = ค้นหาเอง)" autocomplete="off"></label>
+        <div class="seg"><button id="dev-save">บันทึก IP</button><button id="dev-scan">ค้นหาอุปกรณ์</button></div>
+      </section>
+    </div>
   </main>
 
   <footer class="estop-bar">

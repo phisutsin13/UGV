@@ -76,18 +76,20 @@ function render(s) {
   const d = s.sensor.distance_cm;
   const dist = $("dist");
   dist.textContent = d === null ? "ไม่ทราบ" : `${d.toFixed(0)} cm`;
-  dist.className = "big " + distClass(d);
+  dist.className = "val " + distClass(d);
+  $("dist-bar").style.width = d === null ? "0%" : Math.min(100, (d / 150) * 100) + "%";
+  $("dist-bar").className = distClass(d);
 
   $("mode").textContent = s.estop ? "หยุดฉุกเฉิน" : s.mode === "auto" ? "ออโต้" : "มือ";
-  $("mode").className = "big " + (s.estop ? "red" : "");
-  $("auto-phase").textContent = PHASES[s.auto.phase] || s.auto.phase;
+  $("mode").className = "val " + (s.estop ? "red" : s.mode === "auto" ? "accent" : "");
+  $("auto-phase").textContent = s.auto.phase === "IDLE" ? "" : PHASES[s.auto.phase] || s.auto.phase;
   $("auto-reason").textContent = s.auto.reason;
 
   const v = s.vehicle || {};
   $("battery").textContent = v.battery_v != null ? `${v.battery_v.toFixed(2)} V` : "ไม่มีข้อมูล";
-  $("tilt").textContent =
+  $("rp").textContent =
     v.roll != null || v.pitch != null
-      ? `เอียง ${v.roll != null ? v.roll.toFixed(1) : "-"}° / ${v.pitch != null ? v.pitch.toFixed(1) : "-"}°`
+      ? `${v.roll != null ? v.roll.toFixed(1) : "-"}° / ${v.pitch != null ? v.pitch.toFixed(1) : "-"}°`
       : "ไม่มีข้อมูล";
 
   const manual = s.mode === "manual" && !s.estop;
