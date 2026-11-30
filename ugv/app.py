@@ -26,6 +26,11 @@ class LoginBody(BaseModel):
     password: str
 
 
+class DevicesBody(BaseModel):
+    ugv_ip: str | None = Field(default=None, max_length=300)
+    sensor_url: str | None = Field(default=None, max_length=300)
+
+
 class DriveBody(BaseModel):
     left: float = Field(ge=-1, le=1)
     right: float = Field(ge=-1, le=1)
@@ -88,6 +93,24 @@ def create_app(settings: Settings) -> FastAPI:
     @app.post("/api/drive", dependencies=guard)
     async def drive(body: DriveBody):
         robot.manual_drive(body.left, body.right)
+        return {"ok": True}
+
+    @app.post("/api/devices", dependencies=guard)
+    async def devices(body: DevicesBody):
+        try:
+            robot.set_devices(body.ugv_ip, body.sensor_url)
+        except ValueError as e:
+            if robot.settings.simulation:
+                raise HTTPException(409, str(e))
+            raise HTTPException(422, str(e))
+        return {"ok": True}
+
+    @app.post("/api/devices/scan", dependencies=guard)
+    async def devices_scan():
+        try:
+            robot.request_scan()
+        except ValueError as e:
+            raise HTTPException(409, str(e))
         return {"ok": True}
 
     @app.post("/api/estop", dependencies=guard)

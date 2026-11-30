@@ -51,7 +51,17 @@
       <button class="dir down" data-l="-1" data-r="-1" aria-label="ถอย">▼<small>S</small></button>
     </section>
     <p class="hint muted">กดค้างเพื่อขับ ปล่อยแล้วรถหยุดทันที</p>
-    <!--DEVICES-->
+    <section id="devices" class="card devices" hidden>
+      <h2>อุปกรณ์</h2>
+      <p id="dev-status" class="muted"></p>
+      <label class="row">IP รถ
+        <input id="dev-ugv" inputmode="decimal" placeholder="เช่น 192.168.43.20 (ว่าง = ค้นหาเอง)" autocomplete="off">
+      </label>
+      <label class="row">เซ็นเซอร์
+        <input id="dev-sensor" placeholder="เช่น http://192.168.43.60 (ว่าง = ค้นหาเอง)" autocomplete="off">
+      </label>
+      <div class="btns"><button id="dev-save">บันทึก IP</button><button id="dev-scan">ค้นหาอุปกรณ์</button></div>
+    </section>
   </main>
 
   <footer class="estop-bar">

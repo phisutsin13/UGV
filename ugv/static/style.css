@@ -44,3 +44,6 @@ button{font:inherit;color:var(--text);border:0;cursor:pointer}
 [hidden]{display:none!important}
 .login{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:20;padding:16px}
 .login .card{width:min(360px,100%)}
+.devices{grid-column:1/-1}
+.devices .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.devices label.row{color:var(--muted);font-size:.85rem}

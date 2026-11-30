@@ -178,6 +178,34 @@ $("estop").addEventListener("click", async () => {
 });
 $("reset").addEventListener("click", () => api("/api/estop/reset"));
 
+// ---------- อุปกรณ์ (กรอก IP เอง / ค้นหา) ----------
+let devFilled = false;
+function renderDevices(s) {
+  const box = $("devices");
+  box.hidden = s.simulation;
+  if (s.simulation) return;
+  const d = s.devices;
+  const mode = (on) => (on ? "ค้นหาเอง" : "ตั้งค่าไว้");
+  $("dev-status").textContent = d.scanning
+    ? "กำลังค้นหาอุปกรณ์..."
+    : `รถ: ${d.ugv_ip || "ยังไม่พบ"} (${mode(d.auto.ugv)}) · เซ็นเซอร์: ${d.sensor_url || "ยังไม่พบ"} (${mode(d.auto.sensor)})`;
+  $("dev-scan").disabled = d.scanning;
+  if (!devFilled && document.activeElement !== $("dev-ugv") && document.activeElement !== $("dev-sensor")) {
+    $("dev-ugv").value = d.ugv_ip || "";
+    $("dev-sensor").value = d.sensor_url || "";
+    devFilled = true;
+  }
+}
+$("dev-save").addEventListener("click", async () => {
+  const r = await api("/api/devices", { ugv_ip: $("dev-ugv").value, sensor_url: $("dev-sensor").value });
+  toast(r && r.ok ? "บันทึกแล้ว" : r && r.status === 422 ? "รูปแบบ IP ไม่ถูกต้อง" : "บันทึกไม่สำเร็จ");
+});
+$("dev-scan").addEventListener("click", async () => {
+  const r = await api("/api/devices/scan");
+  devFilled = false;
+  toast(r && r.ok ? "เริ่มค้นหา..." : "ค้นหาไม่ได้");
+});
+
 // ---------- รหัสผ่าน ----------
 async function needsLogin() {
   try {
