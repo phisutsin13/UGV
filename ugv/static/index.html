@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#0a0e15">
   <title>UGV Control Panel</title>
-  <link rel="stylesheet" href="/static/style.css?v=2">
+  <link rel="stylesheet" href="/static/style.css?v=3">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -36,33 +36,22 @@
 </svg>
 
 <div class="shell">
-  <aside class="side">
-    <div class="brand">
-      <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3 42 13.5v21L24 45 6 34.5v-21z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><path d="M16 17v9a5 5 0 0 0 10 0v-9M33 18.5a6 6 0 1 0 0 11" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>
-      <div><b>UGV</b><span>Control Panel</span></div>
-    </div>
-    <nav class="nav" aria-label="เมนู">
-      <a href="#live" data-view="live" class="active"><svg><use href="#i-cam"/></svg><span>Live View</span></a>
-      <a href="#control" data-view="control"><svg><use href="#i-control"/></svg><span>Control</span></a>
-      <a href="#status" data-view="status"><svg><use href="#i-gauge"/></svg><span>Status</span></a>
-      <a href="#logs" data-view="logs"><svg><use href="#i-doc"/></svg><span>Logs</span></a>
-      <hr>
-      <a href="#settings" data-view="settings"><svg><use href="#i-gear"/></svg><span>Settings</span></a>
-    </nav>
-    <div class="side-foot">
-      <span class="pill-dot" id="l-ugv"></span>
-      <div><b id="ugv-conn-text">Disconnected</b><span id="ugv-name">UGV-01</span></div>
-    </div>
-  </aside>
 
   <div class="main">
     <header class="topbar">
-      <span id="sim-badge" class="badge" hidden>SIMULATION</span>
+      <div class="brand">
+      <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3 42 13.5v21L24 45 6 34.5v-21z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><path d="M16 17v9a5 5 0 0 0 10 0v-9M33 18.5a6 6 0 1 0 0 11" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>
+      <div><b>UGV</b><span>Control Panel</span></div>
+    </div>
+            <span id="sim-badge" class="badge" hidden>SIMULATION</span>
+      <div class="online" title="รถ"><span class="pill-dot" id="l-ugv"></span><span><b id="ugv-conn-text">Disconnected</b> <em id="ugv-name">UGV-01</em></span></div>
+      <span class="vsep"></span>
       <div class="online"><span class="pill-dot" id="l-server"></span><span id="online-text">Offline</span></div>
       <span class="vsep"></span>
       <svg class="ico wifi" id="wifi-ico"><use href="#i-wifi"/></svg>
       <div class="clock"><b id="clock-time">--:--:--</b><span id="clock-date"></span></div>
       <span class="vsep"></span>
+      <a class="icon-btn" id="btn-settings" href="#settings" aria-label="ตั้งค่า"><svg><use href="#i-gear"/></svg></a>
       <button class="icon-btn" id="btn-fullscreen" aria-label="เต็มจอ"><svg><use href="#i-full"/></svg></button>
     </header>
 
@@ -143,6 +132,7 @@
 
     <!-- ================= LOGS ================= -->
     <section class="view page" id="view-logs" hidden>
+      <a href="#live" class="ghost back"><svg><use href="#i-chev-left"/></svg>กลับ</a>
       <div class="card">
         <div class="card-head">
           <svg class="ico"><use href="#i-doc"/></svg><h2>Event Log</h2>
@@ -154,6 +144,7 @@
 
     <!-- ================= SETTINGS ================= -->
     <section class="view page" id="view-settings" hidden>
+      <a href="#live" class="ghost back"><svg><use href="#i-chev-left"/></svg>กลับ</a>
       <div class="card devices" id="devices">
         <div class="card-head"><svg class="ico"><use href="#i-gear"/></svg><h2>อุปกรณ์</h2></div>
         <p id="dev-status" class="muted"></p>
@@ -190,6 +181,6 @@
   </form>
 </div>
 <div id="toast" class="toast" hidden></div>
-<script src="/static/app.js?v=2"></script>
+<script src="/static/app.js?v=3"></script>
 </body>
 </html>

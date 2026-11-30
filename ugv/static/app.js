@@ -260,17 +260,9 @@ function showView() {
   $("view-dash").hidden = page !== "dash";
   $("view-logs").hidden = page !== "logs";
   $("view-settings").hidden = page !== "settings";
-  document.querySelectorAll(".nav a").forEach((a) => a.classList.toggle("active", a.dataset.view === (v || "live")));
+  $("btn-settings").classList.toggle("on", page === "settings");
   if (page === "logs") renderLogs();
-  const target = { control: "card-control", status: "card-status", live: "video-card" }[v];
-  if (target) {
-    const el = $(target);
-    if (v !== "live") el.scrollIntoView({ behavior: "smooth", block: "center" });
-    else window.scrollTo({ top: 0, behavior: "smooth" });
-    el.classList.remove("flash");
-    void el.offsetWidth;
-    el.classList.add("flash");
-  }
+  window.scrollTo({ top: 0 });
 }
 window.addEventListener("hashchange", showView);
 showView();
