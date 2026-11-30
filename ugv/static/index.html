@@ -58,6 +58,14 @@
     <button id="reset" class="reset" hidden>รีเซ็ต</button>
     <button id="estop" class="estop">หยุดฉุกเฉิน</button>
   </footer>
+  <div id="login" class="login" hidden>
+    <form id="login-form" class="card">
+      <h2>ใส่รหัสผ่าน</h2>
+      <input id="login-pw" type="password" placeholder="รหัสผ่าน" autocomplete="current-password" required>
+      <button type="submit">เข้าสู่ระบบ</button>
+      <p id="login-err" class="red" hidden></p>
+    </form>
+  </div>
   <div id="toast" class="toast" hidden></div>
   <script src="/static/app.js"></script>
 </body>

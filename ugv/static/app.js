@@ -40,9 +40,10 @@ function connectWs() {
     state = JSON.parse(ev.data);
     render(state);
   };
-  ws.onclose = () => {
+  ws.onclose = async () => {
     setDot("l-server", false);
     stopHold(); // หลุดระหว่างกดค้าง → หยุดทันที (ฝั่งรถหมดอายุเองใน ~1 วินาทีอยู่แล้ว)
+    if (await needsLogin()) return showLogin();
     setTimeout(connectWs, 1000);
   };
   ws.onerror = () => ws.close();
@@ -177,9 +178,47 @@ $("estop").addEventListener("click", async () => {
 });
 $("reset").addEventListener("click", () => api("/api/estop/reset"));
 
+// ---------- รหัสผ่าน ----------
+async function needsLogin() {
+  try {
+    const a = await (await fetch("/api/auth")).json();
+    return a.required && !a.authenticated;
+  } catch (e) {
+    return false; // เซิร์ฟเวอร์ไม่ตอบ ไม่ใช่ปัญหารหัสผ่าน ให้ลองต่อใหม่
+  }
+}
+function showLogin() {
+  stopHold();
+  $("login").hidden = false;
+  $("login-pw").focus();
+}
+function onUnauthorized() {
+  showLogin();
+}
+$("login-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const r = await api("/api/login", { password: $("login-pw").value });
+  const err = $("login-err");
+  if (r && r.ok) {
+    $("login").hidden = true;
+    $("login-pw").value = "";
+    err.hidden = true;
+    start();
+  } else {
+    err.textContent = r && r.status === 429 ? "ลองผิดหลายครั้ง รอสักครู่แล้วลองใหม่" : "รหัสผ่านไม่ถูกต้อง";
+    err.hidden = false;
+  }
+});
+
 // ---------- เริ่มต้น ----------
+function start() {
+  startVideo();
+  if (!ws || ws.readyState > WebSocket.OPEN) connectWs();
+}
 function startVideo() {
   $("video").src = "/video.mjpg?t=" + Date.now();
 }
-startVideo();
-connectWs();
+(async () => {
+  if (await needsLogin()) showLogin();
+  else start();
+})();

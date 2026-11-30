@@ -42,3 +42,5 @@ button{font:inherit;color:var(--text);border:0;cursor:pointer}
 .card button{background:var(--accent);border-radius:10px;padding:10px 14px;font-weight:700}
 @media(min-width:760px){main{grid-template-columns:1.4fr 1fr;align-items:start}.video,.panels,.modes,.dpad,.hint{grid-column:auto}.video{grid-column:1/2;grid-row:1/4}.panels{grid-column:2}.modes{grid-column:2}.dpad{grid-column:2}.hint{grid-column:2}}
 [hidden]{display:none!important}
+.login{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:20;padding:16px}
+.login .card{width:min(360px,100%)}
