@@ -81,3 +81,29 @@ def test_devices_api_real_mode(tmp_path):
         assert st["ugv"]["ip"] == "192.168.43.20" and st["devices"]["sensor_url"] == "http://192.168.43.60"
         assert c.post("/api/devices", json={"ugv_ip": "bad host/x"}).status_code == 422
         assert c.post("/api/devices/scan").status_code == 200
+
+
+def test_speed_scales_drive(client):
+    assert client.post("/api/speed", json={"level": "bogus"}).status_code == 422
+    client.post("/api/speed", json={"level": "slow"})
+    assert client.get("/api/state").json()["speed"] == "slow"
+    client.post("/api/drive", json={"left": 1, "right": 1})
+    time.sleep(0.3)
+    slow = client.get("/api/state").json()["ugv"]["left"]
+    client.post("/api/speed", json={"level": "fast"})
+    client.post("/api/drive", json={"left": 1, "right": 1})
+    time.sleep(0.3)
+    assert client.get("/api/state").json()["ugv"]["left"] > slow > 0
+
+
+def test_lights_gimbal_steady_raw(client):
+    assert client.post("/api/lights", json={"io4": True}).status_code == 200
+    assert client.get("/api/state").json()["lights"] == {"io4": True, "io5": False}
+    assert client.post("/api/gimbal", json={"pan": 30, "tilt": 10}).status_code == 200
+    assert client.post("/api/gimbal", json={"pan": 999, "tilt": 0}).status_code == 422
+    assert client.post("/api/steady", json={"on": True}).status_code == 200
+    g = client.get("/api/state").json()["gimbal"]
+    assert g == {"pan": 30, "tilt": 10, "steady": True}
+    assert client.post("/api/raw", json={"cmd": {"T": 130}}).json()["ok"] is True
+    client.post("/api/estop")
+    assert client.post("/api/raw", json={"cmd": {"T": 130}}).status_code == 409

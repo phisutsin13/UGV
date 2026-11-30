@@ -98,6 +98,7 @@ function render(s) {
   $("reset").hidden = !s.estop;
   if (!manual) stopHold();
 
+  renderControls(s);
   if (typeof renderDevices === "function") renderDevices(s);
 }
 
@@ -177,6 +178,50 @@ $("estop").addEventListener("click", async () => {
   await api("/api/estop");
 });
 $("reset").addEventListener("click", () => api("/api/estop/reset"));
+
+// ---------- ความเร็ว / ไฟ / กล้อง / คำสั่ง JSON ----------
+function renderControls(s) {
+  document.querySelectorAll("#speed button").forEach((b) => b.classList.toggle("active", b.dataset.v === s.speed));
+  $("io4").classList.toggle("active", s.lights.io4);
+  $("io5").classList.toggle("active", s.lights.io5);
+  $("steady").classList.toggle("active", s.gimbal.steady);
+  if (document.activeElement !== $("pan")) { $("pan").value = s.gimbal.pan; $("pan-v").textContent = s.gimbal.pan; }
+  if (document.activeElement !== $("tilt")) { $("tilt").value = s.gimbal.tilt; $("tilt-v").textContent = s.gimbal.tilt; }
+  if (s.last_reply && document.activeElement !== $("raw"))
+    $("raw-out").textContent = JSON.stringify(s.last_reply.reply ?? "ไม่มีคำตอบ");
+}
+async function ctl(path, body, okMsg) {
+  const r = await api(path, body);
+  if (r && r.ok) { if (okMsg) toast(okMsg); return true; }
+  toast(!r ? "ติดต่อเซิร์ฟเวอร์ไม่ได้" : r.status === 409 ? "หยุดฉุกเฉินอยู่ ต้องรีเซ็ตก่อน" : "รถไม่ตอบสนอง");
+  return false;
+}
+document.querySelectorAll("#speed button").forEach((b) => b.addEventListener("click", () => ctl("/api/speed", { level: b.dataset.v })));
+$("io4").addEventListener("click", () => ctl("/api/lights", { io4: !state.lights.io4 }));
+$("io5").addEventListener("click", () => ctl("/api/lights", { io5: !state.lights.io5 }));
+$("lights-off").addEventListener("click", () => ctl("/api/lights", { io4: false, io5: false }));
+$("steady").addEventListener("click", () => ctl("/api/steady", { on: !state.gimbal.steady }));
+let gimbalTimer = null;
+function sendGimbal() {
+  clearTimeout(gimbalTimer);
+  gimbalTimer = setTimeout(() => ctl("/api/gimbal", { pan: +$("pan").value, tilt: +$("tilt").value }), 150);
+}
+["pan", "tilt"].forEach((id) => $(id).addEventListener("input", () => { $(id + "-v").textContent = $(id).value; sendGimbal(); }));
+$("cam-center").addEventListener("click", async () => {
+  $("pan").value = 0; $("tilt").value = 0; $("pan-v").textContent = $("tilt-v").textContent = "0";
+  ctl("/api/gimbal", { pan: 0, tilt: 0 });
+});
+async function sendRaw() {
+  let cmd;
+  try { cmd = JSON.parse($("raw").value); } catch (e) { return toast("JSON ไม่ถูกต้อง"); }
+  if (typeof cmd !== "object" || cmd === null || Array.isArray(cmd)) return toast("ต้องเป็น {...}");
+  const r = await api("/api/raw", { cmd });
+  if (!r) return toast("ติดต่อเซิร์ฟเวอร์ไม่ได้");
+  const j = await r.json().catch(() => ({}));
+  $("raw-out").textContent = r.ok ? JSON.stringify(j.reply) : `ผิดพลาด ${r.status}: ${j.detail || ""}`;
+}
+$("raw-send").addEventListener("click", sendRaw);
+$("raw").addEventListener("keydown", (e) => e.key === "Enter" && sendRaw());
 
 // ---------- อุปกรณ์ (กรอก IP เอง / ค้นหา) ----------
 let devFilled = false;

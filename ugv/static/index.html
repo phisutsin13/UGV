@@ -51,6 +51,28 @@
       <button class="dir down" data-l="-1" data-r="-1" aria-label="ถอย">▼<small>S</small></button>
     </section>
     <p class="hint muted">กดค้างเพื่อขับ ปล่อยแล้วรถหยุดทันที</p>
+    <section class="card ctl">
+      <h2>ความเร็ว</h2>
+      <div class="seg" id="speed">
+        <button data-v="slow">ช้า</button><button data-v="middle">กลาง</button><button data-v="fast">เร็ว</button>
+      </div>
+      <h2>ไฟ / กล้อง</h2>
+      <div class="seg">
+        <button id="io4" class="tog">ไฟหน้า (IO4)</button>
+        <button id="io5" class="tog">ไฟหัวกล้อง (IO5)</button>
+        <button id="steady" class="tog">Steady</button>
+      </div>
+      <label class="row">ส่ายกล้อง (Pan) <output id="pan-v">0</output>°
+        <input id="pan" type="range" min="-180" max="180" step="5" value="0"></label>
+      <label class="row">ก้มเงย (Tilt) <output id="tilt-v">0</output>°
+        <input id="tilt" type="range" min="-30" max="90" step="5" value="0"></label>
+      <div class="btns"><button id="cam-center">กล้องกลับตรงกลาง</button><button id="lights-off">ปิดไฟทั้งหมด</button></div>
+    </section>
+    <section class="card ctl">
+      <h2>ส่งคำสั่ง JSON</h2>
+      <div class="send"><input id="raw" placeholder='เช่น {"T":130}' autocomplete="off"><button id="raw-send">ส่ง</button></div>
+      <pre id="raw-out" class="muted">ผลตอบกลับจะแสดงที่นี่</pre>
+    </section>
     <section id="devices" class="card devices" hidden>
       <h2>อุปกรณ์</h2>
       <p id="dev-status" class="muted"></p>

@@ -47,3 +47,13 @@ button{font:inherit;color:var(--text);border:0;cursor:pointer}
 .devices{grid-column:1/-1}
 .devices .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .devices label.row{color:var(--muted);font-size:.85rem}
+
+.ctl{grid-column:1/-1}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.card .seg button,.card .btns button{background:#2a3646}
+.card .seg button.active{background:var(--accent)}
+.card .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.card input[type=range]{padding:0}
+.ctl label.row{color:var(--muted);font-size:.85rem}
+.send{display:grid;grid-template-columns:1fr auto;gap:8px}
+#raw-out{margin:0;white-space:pre-wrap;word-break:break-all;font-size:.8rem}
