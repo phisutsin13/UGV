@@ -1,28 +1,47 @@
 """กล้อง: จับภาพด้วย OpenCV (เว็บแคม / URL มือถือ) หรือภาพจำลอง แล้วส่งเป็น MJPEG"""
+import base64
 import threading
 import time
 from typing import Iterator
 
-import cv2
-import numpy as np
+try:  # เครื่องที่ลง OpenCV ไม่ได้ (เช่น Termux) ยังรันโปรแกรมได้ แค่ไม่มีภาพ
+    import cv2
+    import numpy as np
+except ImportError:  # pragma: no cover
+    cv2 = None
+    np = None
+
+# JPEG ขนาดเล็กใช้แทนเมื่อไม่มี OpenCV
+_TINY_JPEG = base64.b64decode(
+    "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABALDA4MChAODQ4SERATGCgaGBYWGDEjJR0oOjM9PDkzODdASFxOQERXRTc4UG1RV19iZ2hnPk1x"
+    "eXBkeFxlZ2P/2wBDARESEhgVGC8aGi9jQjhCY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2P/wAAR"
+    "CAAIAAgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEG"
+    "E1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWG"
+    "h4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEB"
+    "AQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYk"
+    "NOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0"
+    "tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDk6KKKAP/Z"
+)
 
 RETRY_S = 2.0
 JPEG_QUALITY = 70
 WIDTH, HEIGHT = 640, 360
 
 
-def _encode(frame: np.ndarray) -> bytes | None:
+def _encode(frame) -> bytes | None:
     ok, buf = cv2.imencode(".jpg", frame, [cv2.IMWRITE_JPEG_QUALITY, JPEG_QUALITY])
     return buf.tobytes() if ok else None
 
 
 def _nosignal_jpeg() -> bytes:
+    if cv2 is None:
+        return _TINY_JPEG
     img = np.full((HEIGHT, WIDTH, 3), 40, np.uint8)
     cv2.putText(img, "NO SIGNAL", (190, 190), cv2.FONT_HERSHEY_SIMPLEX, 1.4, (200, 200, 200), 3)
     return _encode(img) or b""
 
 
-def _sim_frame(t: float) -> np.ndarray:
+def _sim_frame(t: float):
     img = np.zeros((HEIGHT, WIDTH, 3), np.uint8)
     img[:] = (60, 50, 40)
     cv2.rectangle(img, (0, HEIGHT // 2), (WIDTH, HEIGHT), (50, 70, 50), -1)
@@ -75,6 +94,9 @@ class CameraStream:
 
     def _run(self) -> None:
         period = 1.0 / max(1, self.fps)
+        if cv2 is None:
+            self._stop.wait()  # ไม่มี OpenCV: ไม่มีภาพ connected=False ตลอด
+            return
         try:
             if self.source == "sim":
                 while not self._stop.is_set():

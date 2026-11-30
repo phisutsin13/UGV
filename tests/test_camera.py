@@ -62,3 +62,19 @@ def test_stop_without_start_is_safe():
 def test_digit_source_is_webcam_index():
     assert CameraStream("0").device == 0
     assert CameraStream("http://x/video").device == "http://x/video"
+
+
+def test_works_without_opencv(monkeypatch):
+    """เครื่องที่ลง OpenCV ไม่ได้ (เช่น Termux) → กล้องขึ้น 'ไม่เชื่อมต่อ' แต่โปรแกรมไม่ล้ม"""
+    import ugv.camera as cam
+
+    monkeypatch.setattr(cam, "cv2", None)
+    monkeypatch.setattr(cam, "np", None)
+    c = cam.CameraStream("sim")
+    c.start()
+    try:
+        time.sleep(0.2)
+        assert c.connected is False
+        assert b"\xff\xd8" in next(c.mjpeg_chunks())
+    finally:
+        c.stop()
