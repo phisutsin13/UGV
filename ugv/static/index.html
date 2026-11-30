@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>ควบคุมรถ UGV</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="top">
+    <h1>รถ UGV</h1>
+    <span id="sim-badge" class="badge" hidden>โหมดจำลอง</span>
+    <ul class="lights" aria-label="สถานะการเชื่อมต่อ">
+      <li><i id="l-ugv" class="dot"></i>รถ</li>
+      <li><i id="l-sensor" class="dot"></i>เซ็นเซอร์</li>
+      <li><i id="l-camera" class="dot"></i>กล้อง</li>
+      <li><i id="l-server" class="dot"></i>เซิร์ฟเวอร์</li>
+    </ul>
+  </header>
+
+  <main>
+    <section class="video">
+      <img id="video" alt="ภาพกล้องสด">
+      <div id="no-cam" class="overlay" hidden>ไม่มีสัญญาณกล้อง</div>
+      <div id="pir-alert" class="pir" hidden>⚠ ตรวจพบความเคลื่อนไหว</div>
+    </section>
+
+    <section class="panels">
+      <div class="panel"><span class="label">ระยะข้างหน้า</span>
+        <b id="dist" class="big gray">ไม่ทราบ</b></div>
+      <div class="panel"><span class="label">โหมด</span>
+        <b id="mode" class="big">-</b></div>
+      <div class="panel wide"><span class="label">ออโต้</span>
+        <b id="auto-phase">-</b> <span id="auto-reason" class="muted"></span></div>
+      <div class="panel"><span class="label">แบตเตอรี่รถ</span>
+        <b id="battery">ไม่มีข้อมูล</b></div>
+      <div class="panel"><span class="label">มุมเอียง</span>
+        <b id="tilt">ไม่มีข้อมูล</b></div>
+    </section>
+
+    <section class="modes">
+      <button id="btn-manual" class="mode" data-mode="manual">โหมดมือ</button>
+      <button id="btn-auto" class="mode" data-mode="auto">โหมดออโต้</button>
+    </section>
+
+    <section class="dpad" id="dpad" aria-label="ปุ่มบังคับ (กดค้าง)">
+      <button class="dir up" data-l="1" data-r="1" aria-label="เดินหน้า">▲<small>W</small></button>
+      <button class="dir left" data-l="-0.7" data-r="0.7" aria-label="เลี้ยวซ้าย">◀<small>A</small></button>
+      <button class="dir stop" data-l="0" data-r="0" aria-label="หยุด">■<small>Space</small></button>
+      <button class="dir right" data-l="0.7" data-r="-0.7" aria-label="เลี้ยวขวา">▶<small>D</small></button>
+      <button class="dir down" data-l="-1" data-r="-1" aria-label="ถอย">▼<small>S</small></button>
+    </section>
+    <p class="hint muted">กดค้างเพื่อขับ ปล่อยแล้วรถหยุดทันที</p>
+    <section id="devices" class="card devices" hidden>
+      <h2>อุปกรณ์</h2>
+      <p id="dev-status" class="muted"></p>
+      <label class="row">IP รถ
+        <input id="dev-ugv" inputmode="decimal" placeholder="เช่น 192.168.43.20 (ว่าง = ค้นหาเอง)" autocomplete="off">
+      </label>
+      <label class="row">เซ็นเซอร์
+        <input id="dev-sensor" placeholder="เช่น http://192.168.43.60 (ว่าง = ค้นหาเอง)" autocomplete="off">
+      </label>
+      <div class="btns"><button id="dev-save">บันทึก IP</button><button id="dev-scan">ค้นหาอุปกรณ์</button></div>
+    </section>
+  </main>
+
+  <footer class="estop-bar">
+    <button id="reset" class="reset" hidden>รีเซ็ต</button>
+    <button id="estop" class="estop">หยุดฉุกเฉิน</button>
+  </footer>
+  <div id="login" class="login" hidden>
+    <form id="login-form" class="card">
+      <h2>ใส่รหัสผ่าน</h2>
+      <input id="login-pw" type="password" placeholder="รหัสผ่าน" autocomplete="current-password" required>
+      <button type="submit">เข้าสู่ระบบ</button>
+      <p id="login-err" class="red" hidden></p>
+    </form>
+  </div>
+  <div id="toast" class="toast" hidden></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
