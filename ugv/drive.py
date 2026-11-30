@@ -29,6 +29,7 @@ class DriveController:
         self.connected = False
         self.last_sent: tuple[float, float] = (0.0, 0.0)
         self._fails = 0
+        self._wake = asyncio.Event()
 
     def _clamp(self, v: float) -> float:
         if not math.isfinite(v):
@@ -38,22 +39,32 @@ class DriveController:
     def set_manual(self, left: float, right: float) -> None:
         if self.estopped:
             return
+        before = self._current()
         self._manual = (self._clamp(left), self._clamp(right), self._clock())
+        self._poke_if_changed(before)
 
     def set_auto(self, left: float, right: float) -> None:
         if self.estopped:
             return
+        before = self._current()
         self._auto = (self._clamp(left), self._clamp(right))
+        self._poke_if_changed(before)
 
     def estop(self) -> None:
         self.estopped = True
         self._manual = None
         self._auto = (0.0, 0.0)
+        self._wake.set()
 
     def reset_estop(self) -> None:
         self.estopped = False
         self._manual = None
         self._auto = (0.0, 0.0)
+
+    def _poke_if_changed(self, before: tuple[float, float]) -> None:
+        """คำสั่งที่รถต้องทำเปลี่ยน → ส่งทันที ไม่รอรอบ heartbeat (ปล่อยปุ่มแล้วหยุดไว)"""
+        if self._current() != before:
+            self._wake.set()
 
     def _current(self) -> tuple[float, float]:
         if self.estopped:
@@ -87,7 +98,11 @@ class DriveController:
         try:
             while True:
                 await self.tick()
-                await asyncio.sleep(self.heartbeat_s)
+                try:
+                    await asyncio.wait_for(self._wake.wait(), self.heartbeat_s)
+                except asyncio.TimeoutError:
+                    pass
+                self._wake.clear()
         finally:
             # ตอนปิด/ถูก cancel ส่งหยุดก่อนออก
             try:

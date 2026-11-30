@@ -113,3 +113,28 @@ async def test_connected_drops_only_after_three_failures():
     assert d.connected is True
     await d.tick()
     assert d.connected is False
+
+
+async def test_command_change_is_sent_immediately_not_at_next_heartbeat():
+    d, fake, _ = make(heartbeat_s=5.0)  # heartbeat ช้ามาก
+    task = asyncio.create_task(d.run())
+    await asyncio.sleep(0.05)
+    d.set_manual(0.2, 0.2)
+    await asyncio.sleep(0.1)
+    assert fake.calls[-1] == (0.2, 0.2)
+    d.set_manual(0, 0)  # ปล่อยปุ่ม → ต้องหยุดทันที
+    await asyncio.sleep(0.1)
+    assert fake.calls[-1] == (0, 0)
+    n = len(fake.calls)
+    d.set_manual(0, 0)  # คำสั่งซ้ำไม่เปลี่ยนค่า → ไม่ยิงเพิ่ม
+    await asyncio.sleep(0.1)
+    assert len(fake.calls) == n
+    d.set_auto(0.2, 0.2)
+    d.estop()
+    await asyncio.sleep(0.1)
+    assert fake.calls[-1] == (0, 0)
+    task.cancel()
+    try:
+        await task
+    except asyncio.CancelledError:
+        pass

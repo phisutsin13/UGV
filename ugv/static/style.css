@@ -1,1 +1,44 @@
-/* placeholder */
+:root{--bg:#10151c;--card:#1b232e;--text:#e8eef5;--muted:#8da0b5;--ok:#2ecc71;--warn:#f1c40f;--bad:#e74c3c;--gray:#7f8c8d;--accent:#3a8dde}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI","Noto Sans Thai",sans-serif;-webkit-tap-highlight-color:transparent}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 14px;background:var(--card)}
+.top h1{font-size:1.1rem;margin:0}
+.badge{background:var(--warn);color:#222;border-radius:99px;padding:2px 10px;font-size:.8rem;font-weight:700}
+.lights{display:flex;gap:12px;list-style:none;margin:0 0 0 auto;padding:0;font-size:.85rem;flex-wrap:wrap}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--bad);margin-right:5px}
+.dot.on{background:var(--ok)}
+main{max-width:980px;margin:0 auto;padding:12px 14px 120px;display:grid;gap:12px}
+.video{position:relative;background:#000;border-radius:12px;overflow:hidden;aspect-ratio:16/9}
+.video img{width:100%;height:100%;object-fit:contain;display:block}
+.overlay{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.65);font-size:1.3rem}
+.pir{position:absolute;left:0;right:0;top:0;padding:10px;text-align:center;background:var(--bad);font-weight:800;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.55}}
+.panels{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.panel{background:var(--card);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.panel.wide{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:8px}
+.label{color:var(--muted);font-size:.8rem}
+.big{font-size:1.7rem}
+.muted{color:var(--muted)}
+.green{color:var(--ok)}.yellow{color:var(--warn)}.red{color:var(--bad)}.gray{color:var(--gray)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font:inherit;color:var(--text);border:0;cursor:pointer}
+.mode{background:var(--card);border-radius:12px;padding:14px;font-weight:700;border:2px solid transparent}
+.mode.active{border-color:var(--accent);background:#233a55}
+.dpad{display:grid;grid-template-columns:repeat(3,1fr);grid-template-areas:". up ." "left stop right" ". down .";gap:10px;max-width:420px;width:100%;margin:0 auto}
+.dir{background:var(--card);border-radius:16px;min-height:78px;font-size:2rem;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.dir small{font-size:.6rem;color:var(--muted)}
+.dir.up{grid-area:up}.dir.left{grid-area:left}.dir.stop{grid-area:stop}.dir.right{grid-area:right}.dir.down{grid-area:down}
+.dir.pressed{background:var(--accent)}
+.dir:disabled,.mode:disabled{opacity:.35;cursor:not-allowed}
+.hint{text-align:center;margin:0;font-size:.85rem}
+.estop-bar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;padding:10px 14px;background:linear-gradient(transparent,var(--bg) 35%);z-index:5}
+.estop{flex:1;background:var(--bad);border-radius:14px;padding:18px;font-size:1.3rem;font-weight:900;letter-spacing:.5px;box-shadow:0 4px 16px rgba(231,76,60,.5)}
+.reset{background:var(--warn);color:#222;border-radius:14px;padding:18px 22px;font-weight:800}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;background:#000c;padding:10px 16px;border-radius:10px;z-index:9;max-width:90vw}
+.card{background:var(--card);border-radius:12px;padding:12px;display:grid;gap:8px}
+.card h2{font-size:1rem;margin:0}
+.card input{width:100%;padding:10px;border-radius:8px;border:1px solid #33445a;background:#0e141b;color:var(--text);font:inherit}
+.card .row{display:grid;gap:8px}
+.card button{background:var(--accent);border-radius:10px;padding:10px 14px;font-weight:700}
+@media(min-width:760px){main{grid-template-columns:1.4fr 1fr;align-items:start}.video,.panels,.modes,.dpad,.hint{grid-column:auto}.video{grid-column:1/2;grid-row:1/4}.panels{grid-column:2}.modes{grid-column:2}.dpad{grid-column:2}.hint{grid-column:2}}
+[hidden]{display:none!important}
