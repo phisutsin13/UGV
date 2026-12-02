@@ -13,7 +13,11 @@ let heldBy = null; // ปุ่ม/คีย์ที่กำลังกดค
 let streamStart = null;
 
 // ---------- เครือข่าย ----------
+function setLatency(t0) {
+  $("latency").textContent = Math.round(performance.now() - t0);
+}
 async function api(path, body, opts = {}) {
+  const t0 = performance.now();
   try {
     const r = await fetch(path, {
       method: "POST",
@@ -21,6 +25,7 @@ async function api(path, body, opts = {}) {
       body: JSON.stringify(body ?? {}),
       keepalive: opts.keepalive || false,
     });
+    setLatency(t0);
     if (r.status === 401 && typeof onUnauthorized === "function") onUnauthorized();
     return r;
   } catch (e) {
@@ -38,30 +43,37 @@ function toast(msg) {
 
 // ---------- Log (เก็บในเบราว์เซอร์นี้) ----------
 const LOG_MAX = 300;
-const LOG_MINI = 6;
-const logs = [];
+const LOG_MINI = 30;
+const LEVEL = { ok: "INFO", info: "INFO", warn: "WARN", bad: "ERROR", estop: "ESTOP" };
+const logs = []; // ใหม่สุดอยู่หน้า
+const p2 = (x) => String(x).padStart(2, "0");
 function hhmmss(d = new Date()) {
-  return d.toLocaleTimeString("en-GB", { hour12: false });
+  return `${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`;
+}
+function ymd(d = new Date()) {
+  return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
 }
 function log(msg, level = "ok") {
-  logs.unshift({ t: hhmmss(), msg, level });
+  const d = new Date();
+  logs.unshift({ t: `${ymd(d)} ${hhmmss(d)}`, msg, level });
   if (logs.length > LOG_MAX) logs.length = LOG_MAX;
   renderLogs();
 }
 function logItems(list) {
-  if (!list.length) return '<li><span class="empty">ยังไม่มีเหตุการณ์</span></li>';
+  if (!list.length) return '<li><span class="empty">-- ยังไม่มีเหตุการณ์ --</span></li>';
   return list
-    .map((e) => `<li><i class="${e.level}"></i><time>${e.t}</time><span></span></li>`)
+    .map((e) => `<li class="${e.level}"><time>${e.t}</time> <b class="lv">[${LEVEL[e.level] || "INFO"}]</b> <span></span></li>`)
     .join("");
 }
 function fillLog(el, list) {
   el.innerHTML = logItems(list);
   // ใส่ข้อความด้วย textContent กัน HTML แปลกปลอม
   el.querySelectorAll("li > span:not(.empty)").forEach((s, i) => (s.textContent = list[i].msg));
+  el.scrollTop = el.scrollHeight; // แบบ terminal: บรรทัดล่าสุดอยู่ล่างสุด
 }
 function renderLogs() {
-  fillLog($("log-mini"), logs.slice(0, LOG_MINI));
-  if (!$("view-logs").hidden) fillLog($("log-full"), logs);
+  fillLog($("log-mini"), logs.slice(0, LOG_MINI).reverse());
+  if (!$("view-logs").hidden) fillLog($("log-full"), logs.slice().reverse());
 }
 $("log-clear").addEventListener("click", () => {
   logs.length = 0;
@@ -75,7 +87,7 @@ function connectWs() {
   ws = new WebSocket(`${proto}://${location.host}/ws`);
   ws.onopen = () => {
     setServer(true);
-    if (!wsWasOpen) log("Connection established");
+    if (!wsWasOpen) log("connection established");
     wsWasOpen = true;
   };
   ws.onmessage = (ev) => {
@@ -85,7 +97,7 @@ function connectWs() {
     prev = state;
   };
   ws.onclose = async () => {
-    if (wsWasOpen) log("Connection lost — retrying", "bad");
+    if (wsWasOpen) log("connection lost — retrying", "bad");
     wsWasOpen = false;
     setServer(false);
     stopHold(); // หลุดระหว่างกดค้าง → หยุดทันที (ฝั่งรถหมดอายุเองใน ~1 วินาทีอยู่แล้ว)
@@ -97,19 +109,28 @@ function connectWs() {
 
 // ---------- แสดงผล ----------
 function setDot(id, on) {
-  $(id).classList.toggle("on", !!on);
+  const el = $(id);
+  el.classList.toggle("on", !!on);
+  el.textContent = on ? el.dataset.on || "[ONLINE]" : el.dataset.off || "[OFFLINE]";
 }
 function setServer(on) {
   setDot("l-server", on);
-  $("online-text").textContent = on ? "Online" : "Offline";
+  $("ws-text").textContent = on ? "ws ok" : "ws down";
   $("wifi-ico").classList.toggle("off", !on);
+  if (!on) $("latency").textContent = "--";
 }
 
+const DIST_STOP = 25;
+const DIST_SLOW = 60;
 function distClass(d) {
   if (d === null || d === undefined) return "gray";
-  if (d >= 60) return "green";
-  if (d >= 25) return "yellow";
+  if (d >= DIST_SLOW) return "green";
+  if (d >= DIST_STOP) return "yellow";
   return "red";
+}
+function blocks(frac, n) {
+  const k = Math.round(Math.max(0, Math.min(1, frac)) * n);
+  return "■".repeat(k) + "□".repeat(n - k);
 }
 
 const PHASES = {
@@ -122,27 +143,25 @@ function fmtDeg(v) {
 
 function setPill(cls, text) {
   const p = $("sensor-pill");
-  p.className = "status-pill " + cls;
-  p.lastElementChild.textContent = text;
+  p.className = "st " + (cls || "ok");
+  p.textContent = `[${text}]`;
 }
 
 function setMotor(id, v) {
-  const el = $(id);
-  const pct = Math.min(Math.abs(v || 0), 1) * 50;
-  el.style.width = pct + "%";
-  el.style.left = v < 0 ? 50 - pct + "%" : "50%";
-  el.classList.toggle("neg", v < 0);
+  v = Math.max(-1, Math.min(1, v || 0));
+  const n = Math.round(Math.abs(v) * 5);
+  const neg = "·".repeat(5 - (v < 0 ? n : 0)) + "■".repeat(v < 0 ? n : 0);
+  const pos = "■".repeat(v > 0 ? n : 0) + "·".repeat(5 - (v > 0 ? n : 0));
+  $(id).textContent = `[${neg}|${pos}] ${v >= 0 ? "+" : "-"}${Math.abs(v).toFixed(2)}`;
 }
 
 function render(s) {
   $("sim-badge").hidden = !s.simulation;
   setDot("l-ugv", s.ugv.connected);
-  setDot("l-ugv2", s.ugv.connected);
   setDot("l-sensor", s.sensor.connected);
   setDot("l-camera", s.camera.connected);
   setDot("l-pir", s.sensor.pir);
-  $("ugv-conn-text").textContent = s.ugv.connected ? "Connected" : "Disconnected";
-  $("ugv-name").textContent = s.simulation ? "UGV-SIM" : s.ugv.ip || "UGV-01";
+  $("ugv-name").textContent = s.simulation ? "(sim)" : s.ugv.ip ? `(${s.ugv.ip})` : "";
 
   $("no-cam").hidden = s.camera.connected;
   $("pir-alert").hidden = !s.sensor.pir;
@@ -153,41 +172,38 @@ function render(s) {
   // ระยะ
   const d = s.sensor.distance_cm;
   const dc = distClass(d);
-  const dist = $("dist");
-  if (d === null) dist.textContent = "ไม่ทราบ";
-  else dist.innerHTML = `${d.toFixed(0)}<small>cm</small>`;
-  dist.className = "val " + dc;
-  const bar = $("dist-bar");
-  bar.style.width = d === null ? "0%" : Math.min(d / 200, 1) * 100 + "%";
-  bar.style.background = { green: "var(--ok)", yellow: "var(--warn)", red: "var(--bad)", gray: "var(--gray)" }[dc];
+  $("dist").textContent = d === null ? "n/a" : `${d.toFixed(0)} cm`;
+  $("dist-box").className = "dist " + dc;
+  $("dist-bar").textContent = blocks(d === null ? 0 : d / 200, 12);
 
   // ค่ารถ
   const v = s.vehicle || {};
   const bv = v.battery_v;
   const batt = $("batt-ico");
   if (bv != null) {
-    $("battery").innerHTML = `${bv.toFixed(2)}<small>V</small>`;
     const pct = Math.max(0, Math.min(1, (bv - BATT_MIN_V) / (BATT_MAX_V - BATT_MIN_V)));
-    $("batt-fill").style.height = Math.max(pct * 100, 6) + "%";
-    batt.className = "batt" + (pct < 0.15 ? " bad" : pct < 0.35 ? " warn" : "");
+    const lvl = pct < 0.15 ? "bad" : pct < 0.35 ? "warn" : "";
+    $("battery").textContent = `${bv.toFixed(2)} V  ${blocks(pct, 8)} ${Math.round(pct * 100)}%`;
+    $("battery").className = lvl;
+    $("batt-fill").style.width = Math.max(pct * 100, 6) + "%";
+    batt.className = "batt " + lvl;
   } else {
-    $("battery").textContent = "ไม่มีข้อมูล";
-    $("battery").className = "val gray";
-    $("batt-fill").style.height = "0";
+    $("battery").textContent = "n/a";
+    $("battery").className = "gray";
+    $("batt-fill").style.width = "0";
     batt.className = "batt gray";
   }
-  if (bv != null) $("battery").className = "val";
   $("roll").textContent = fmtDeg(v.roll);
   $("pitch").textContent = fmtDeg(v.pitch);
-  $("roll").className = "val" + (v.roll == null ? " gray" : "");
-  $("pitch").className = "val" + (v.pitch == null ? " gray" : "");
+  $("mode-text").textContent = s.estop ? "E-STOP" : s.mode.toUpperCase();
+  $("mode-text").className = s.estop ? "estop" : "";
 
   // สถานะรวม
-  if (s.estop) setPill("bad", "E-Stop");
-  else if (!s.sensor.connected) setPill("gray", "No Sensor");
-  else if (s.sensor.pir || dc === "red") setPill("bad", "Alert");
-  else if (dc === "yellow" || dc === "gray") setPill("warn", "Caution");
-  else setPill("", "Normal");
+  if (s.estop) setPill("bad", "E-STOP");
+  else if (!s.sensor.connected) setPill("gray", "NO SENSOR");
+  else if (s.sensor.pir || dc === "red") setPill("bad", "ALERT");
+  else if (dc === "yellow" || dc === "gray") setPill("warn", "CAUTION");
+  else setPill("ok", "NORMAL");
 
   // ออโต้
   const auto = s.mode === "auto" && !s.estop;
@@ -205,7 +221,7 @@ function render(s) {
   $("btn-auto").disabled = s.estop;
   $("reset").disabled = !s.estop;
   $("estop").classList.toggle("latched", s.estop);
-  $("estop").lastElementChild.textContent = s.estop ? "E-Stop Active" : "Emergency Stop";
+  $("estop").lastElementChild.textContent = s.estop ? "E-STOP ACTIVE — กด RESET" : "EMERGENCY STOP";
   if (!manual) stopHold();
 
   if (typeof renderDevices === "function") renderDevices(s);
@@ -213,33 +229,42 @@ function render(s) {
 
 function diffLog(a, b) {
   if (!a) {
-    log(`Mode: ${b.mode === "auto" ? "Auto" : "Manual"}`);
-    if (b.simulation) log("Simulation mode", "warn");
-    if (b.estop) log("Emergency stop active", "bad");
+    log(`mode=${b.mode}`);
+    if (b.simulation) log("simulation mode", "warn");
+    if (b.estop) log("emergency stop active", "estop");
     return;
   }
-  if (a.mode !== b.mode) log(`Mode: ${b.mode === "auto" ? "Auto" : "Manual"}`);
-  if (!a.estop && b.estop) log("EMERGENCY STOP", "bad");
-  if (a.estop && !b.estop) log("Emergency stop reset", "warn");
-  if (a.ugv.connected !== b.ugv.connected) log(b.ugv.connected ? "Vehicle connected" : "Vehicle disconnected", b.ugv.connected ? "ok" : "bad");
-  if (a.sensor.connected !== b.sensor.connected) log(b.sensor.connected ? "Sensor connected" : "Sensor disconnected", b.sensor.connected ? "ok" : "bad");
-  if (a.camera.connected !== b.camera.connected) log(b.camera.connected ? "Camera online" : "Camera offline", b.camera.connected ? "info" : "bad");
-  if (!a.sensor.pir && b.sensor.pir) log("Motion detected (PIR)", "bad");
+  if (a.mode !== b.mode) log(`mode=${b.mode}`);
+  if (!a.estop && b.estop) log("emergency stop triggered", "estop");
+  if (a.estop && !b.estop) log("emergency stop reset", "warn");
+  if (a.ugv.connected !== b.ugv.connected) log(b.ugv.connected ? "ugv connected" : "ugv disconnected", b.ugv.connected ? "ok" : "bad");
+  if (a.sensor.connected !== b.sensor.connected) log(b.sensor.connected ? "sensor connected" : "sensor disconnected", b.sensor.connected ? "ok" : "bad");
+  if (a.camera.connected !== b.camera.connected) log(b.camera.connected ? "camera online" : "camera offline", b.camera.connected ? "info" : "bad");
+  if (!a.sensor.pir && b.sensor.pir) log("motion detected (pir)", "bad");
+  const d = b.sensor.distance_cm;
+  if (distClass(a.sensor.distance_cm) !== "red" && distClass(d) === "red") log(`obstacle ${d.toFixed(0)} cm ahead`, "warn");
   if (b.mode === "auto" && a.auto.phase !== b.auto.phase && b.auto.phase !== "IDLE")
-    log(`Auto: ${PHASES[b.auto.phase] || b.auto.phase}${b.auto.reason ? " — " + b.auto.reason : ""}`, "info");
-  if (a.devices.scanning && !b.devices.scanning) log("Device scan finished", "info");
+    log(`auto: ${PHASES[b.auto.phase] || b.auto.phase}${b.auto.reason ? " — " + b.auto.reason : ""}`, "info");
+  if (a.devices.scanning && !b.devices.scanning) log("device scan finished", "info");
 }
 
 // ---------- นาฬิกา / REC / เต็มจอ ----------
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 function tick() {
   const n = new Date();
-  $("clock-time").textContent = hhmmss(n);
-  $("clock-date").textContent = `${n.getDate()} ${MONTHS[n.getMonth()]} ${n.getFullYear() + 543}`;
+  $("clock-time").textContent = `${p2(n.getHours())}:${p2(n.getMinutes())}`;
+  $("clock-date").textContent = ymd(n);
   const sec = streamStart ? Math.floor((Date.now() - streamStart) / 1000) : 0;
-  const p = (x) => String(x).padStart(2, "0");
-  $("rec-time").textContent = `${p(Math.floor(sec / 3600))}:${p(Math.floor(sec / 60) % 60)}:${p(sec % 60)}`;
+  $("rec-time").textContent = `${p2(Math.floor(sec / 3600))}:${p2(Math.floor(sec / 60) % 60)}:${p2(sec % 60)}`;
 }
+// วัด latency เป็นระยะ (GET เบาๆ)
+setInterval(async () => {
+  if (!ws || ws.readyState !== WebSocket.OPEN) return;
+  const t0 = performance.now();
+  try {
+    await fetch("/api/auth", { cache: "no-store" });
+    setLatency(t0);
+  } catch (e) {}
+}, 3000);
 setInterval(tick, 1000);
 tick();
 
@@ -261,6 +286,7 @@ function showView() {
   $("view-logs").hidden = page !== "logs";
   $("view-settings").hidden = page !== "settings";
   $("btn-settings").classList.toggle("on", page === "settings");
+  $("btn-logs").classList.toggle("on", page === "logs");
   if (page === "logs") renderLogs();
   window.scrollTo({ top: 0 });
 }
@@ -272,18 +298,11 @@ function sendDrive(l, r, keepalive = false) {
   return api("/api/drive", { left: l, right: r }, { keepalive });
 }
 
-function cmdName(l, r) {
-  if (l > 0 && r > 0) return "Forward";
-  if (l < 0 && r < 0) return "Backward";
-  if (l < r) return "Turn Left";
-  return "Turn Right";
-}
-
 function startHold(source, l, r) {
   if (heldBy === source) return;
   stopHold();
   heldBy = source;
-  log(`Command: ${cmdName(l, r)}`, "warn");
+  log(`drive left=${l.toFixed(1)} right=${r.toFixed(1)}`);
   sendDrive(l, r);
   holdTimer = setInterval(() => sendDrive(l, r), DRIVE_PERIOD_MS);
 }
@@ -307,7 +326,7 @@ document.querySelectorAll(".dir").forEach((btn) => {
     if (isStop) {
       stopHold();
       sendDrive(0, 0);
-      log("Command: Stop", "warn");
+      log("drive stop");
       return;
     }
     btn.classList.add("pressed");
@@ -327,6 +346,12 @@ const KEYS = {
 };
 const KEY_BTN = { w: "up", arrowup: "up", s: "down", arrowdown: "down", a: "left", arrowleft: "left", d: "right", arrowright: "right" };
 document.addEventListener("keydown", (e) => {
+  const nav = { F2: "#logs", F3: "#settings", Escape: "#live" }[e.key];
+  if (nav) {
+    e.preventDefault();
+    location.hash = nav;
+    return;
+  }
   if (e.target instanceof HTMLInputElement) return;
   const k = e.key.toLowerCase();
   if (k === " ") {
@@ -382,13 +407,13 @@ function renderDevices(s) {
 $("dev-save").addEventListener("click", async () => {
   const r = await api("/api/devices", { ugv_ip: $("dev-ugv").value, sensor_url: $("dev-sensor").value });
   toast(r && r.ok ? "บันทึกแล้ว" : r && r.status === 422 ? "รูปแบบ IP ไม่ถูกต้อง" : "บันทึกไม่สำเร็จ");
-  if (r && r.ok) log("Device IPs saved", "info");
+  if (r && r.ok) log("device ips saved", "info");
 });
 $("dev-scan").addEventListener("click", async () => {
   const r = await api("/api/devices/scan");
   devFilled = false;
   toast(r && r.ok ? "เริ่มค้นหา..." : "ค้นหาไม่ได้");
-  if (r && r.ok) log("Scanning for devices", "info");
+  if (r && r.ok) log("scanning for devices", "info");
 });
 
 // ---------- รหัสผ่าน ----------
@@ -432,7 +457,7 @@ let videoLogged = false;
 function startVideo() {
   const v = $("video");
   v.onload = () => {
-    if (!videoLogged) log("Start streaming video", "info");
+    if (!videoLogged) log("video stream started", "info");
     videoLogged = true;
   };
   v.src = "/video.mjpg?t=" + Date.now();
