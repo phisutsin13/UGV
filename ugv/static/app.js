@@ -221,7 +221,7 @@ function render(s) {
   $("btn-auto").disabled = s.estop;
   $("reset").disabled = !s.estop;
   $("estop").classList.toggle("latched", s.estop);
-  $("estop").lastElementChild.textContent = s.estop ? "[ !! E-STOP ACTIVE — กด RESET !! ]" : "[ !! EMERGENCY STOP !! ]";
+  $("estop").lastElementChild.textContent = s.estop ? "E-STOP ACTIVE — กด RESET" : "EMERGENCY STOP";
   if (!manual) stopHold();
 
   if (typeof renderDevices === "function") renderDevices(s);

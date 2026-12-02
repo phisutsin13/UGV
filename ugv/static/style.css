@@ -2,7 +2,6 @@
 :root{
   --desk:#1a2330;      /* พื้นหลังเดสก์ท็อป */
   --surface:#1f2833;   /* ตัวหน้าต่าง */
-  --title:#262f3b;     /* แถบชื่อหน้าต่าง */
   --text:#d6d6d0;
   --muted:#9a9c97;
   --dim:#626a73;
@@ -23,12 +22,14 @@ a{color:inherit;text-decoration:none}
 code{color:var(--rule)}
 ::selection{background:var(--rule);color:var(--desk)}
 
-/* ---------- system bar ---------- */
-.sysbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:26px;padding:0 20px;font-size:13px}
-.sys-left{display:flex;align-items:center;gap:12px}
-.sys-mark{display:block;width:22px;height:6px;background:var(--text);border-radius:3px}
-.sys-right{display:flex;align-items:center;justify-content:flex-end;gap:14px}
+/* ---------- header ---------- */
+.app{max-width:1560px;margin:0 auto;padding:0 24px}
+.topbar{display:flex;align-items:center;gap:16px;padding:16px 0 14px;border-bottom:1px solid var(--rule);margin-bottom:8px}
+.brand{color:var(--rule);letter-spacing:.06em;white-space:nowrap}
+.brand span{color:var(--muted);letter-spacing:0;margin-left:10px;font-size:13px}
 .badge{color:var(--desk);background:var(--warn);padding:0 6px;font-size:12px}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:16px;white-space:nowrap}
+.clock{font-variant-numeric:tabular-nums}
 .wifi{width:17px;height:17px;fill:none;stroke:var(--text);stroke-width:2;stroke-linecap:round}
 .wifi circle{fill:var(--text);stroke:none}
 .wifi.off{stroke:var(--bad)}.wifi.off circle{fill:var(--bad)}
@@ -36,26 +37,19 @@ code{color:var(--rule)}
 .batt::after{content:"";position:absolute;right:-4px;top:2px;width:2px;height:5px;background:var(--text)}
 .batt i{display:block;height:100%;width:0;background:var(--text)}
 .batt.warn i{background:var(--warn)}.batt.bad i{background:var(--bad)}.batt.gray{opacity:.4}
-
-/* ---------- window ---------- */
-.window{max-width:1520px;margin:26px auto 30px;background:var(--surface);border:1px solid #2e3845;box-shadow:0 12px 40px #0006}
-.titlebar{position:relative;display:flex;align-items:center;justify-content:center;height:32px;background:var(--title);border-bottom:1px solid #2e3845;font-size:14px}
-.title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 110px}
-.wctl{position:absolute;right:10px;top:0;bottom:0;display:flex;align-items:center;gap:6px}
-.wbtn{display:grid;place-items:center;width:26px;height:22px;color:var(--muted)}
-button.wbtn:hover,a.wbtn:hover{color:var(--text);background:#ffffff10}
-.statusline{display:flex;justify-content:space-between;gap:20px;padding:4px 20px 14px;font-size:14px}
+.statusline{display:flex;justify-content:space-between;gap:20px;padding:12px 0 18px;margin-top:4px;border-top:1px solid #2e3845;font-size:13px;color:var(--muted)}
+.statusline span span{color:var(--text)}
 .sl-right{display:flex;gap:16px;white-space:nowrap}
 .sl-right a{color:var(--muted)}.sl-right a:hover,.sl-right a.on{color:var(--rule)}
 
 /* ---------- boxes (กรอบเส้นเดียว + หัวข้อแทรกในเส้นบน) ---------- */
-.box{position:relative;border:1px solid var(--rule);padding:22px 20px 16px;min-width:0}
-.box>h2{position:absolute;top:-.75em;left:10px;margin:0;padding:0 8px;background:var(--surface);color:var(--rule);font:inherit;font-size:14px;line-height:1.5;text-transform:uppercase;letter-spacing:.02em}
-.box-act{position:absolute;top:-.75em;right:12px;padding:0 8px;background:var(--surface);color:var(--muted);font-size:13px;line-height:1.5}
+.box{position:relative;border:1px solid var(--rule);background:var(--surface);padding:22px 20px 16px;min-width:0}
+.box>h2{position:absolute;top:-.75em;left:10px;margin:0;padding:0 8px;background:linear-gradient(var(--desk) 50%,var(--surface) 50%);color:var(--rule);font:inherit;font-size:14px;line-height:1.5;text-transform:uppercase;letter-spacing:.02em}
+.box-act{position:absolute;top:-.75em;right:12px;padding:0 8px;background:linear-gradient(var(--desk) 50%,var(--surface) 50%);color:var(--muted);font-size:13px;line-height:1.5}
 .box-act a:hover,.box-act button:hover{color:var(--rule)}
 
 /* ---------- dashboard ---------- */
-.view{padding:26px 20px 18px}
+.view{padding:26px 0 18px}
 .dash{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(330px,1fr);grid-template-areas:"cam status" "cam drive" "log log" "act act";gap:22px 18px}
 .cam{grid-area:cam;padding:20px 12px 14px}
 .status{grid-area:status}
@@ -102,13 +96,14 @@ button.wbtn:hover,a.wbtn:hover{color:var(--text);background:#ffffff10}
 #mode-text.estop{color:var(--bad)}
 
 /* drive */
-.dpad{display:grid;grid-template-columns:repeat(3,auto);grid-template-areas:". up ." "left stop right" ". down .";justify-content:center;gap:12px 44px;padding:6px 0 2px}
-.dir,.mode,.tbtn,.reset{padding:2px 8px;white-space:nowrap;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.dpad{display:grid;grid-template-columns:repeat(3,auto);grid-template-areas:". up ." "left stop right" ". down .";justify-content:center;gap:10px 14px;padding:6px 0 2px}
+.dir,.mode,.tbtn,.reset{padding:6px 14px;border:1px solid #4a5462;white-space:nowrap;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .dir.up{grid-area:up}.dir.left{grid-area:left}.dir.right{grid-area:right}.dir.down{grid-area:down}.dir.stop{grid-area:stop}
-.dir:hover:not(:disabled),.mode:hover:not(:disabled),.tbtn:hover:not(:disabled){background:#c9b27a26}
-.dir.pressed,.dir.pressed:hover,.mode.active,.mode.active:hover{background:var(--rule);color:var(--desk)}
-.dir:disabled,.mode:disabled,.tbtn:disabled{color:var(--dim);cursor:not-allowed}
-.modes{display:flex;justify-content:center;gap:40px;margin-top:18px}
+.dir:hover:not(:disabled),.mode:hover:not(:disabled),.tbtn:hover:not(:disabled){border-color:var(--rule);color:var(--rule)}
+.dir.pressed,.dir.pressed:hover,.mode.active,.mode.active:hover{background:var(--rule);border-color:var(--rule);color:var(--desk)}
+.dir{min-width:96px}.mode{min-width:110px}.topbar .tbtn{padding:2px 10px;font-size:13px}
+.dir:disabled,.mode:disabled,.tbtn:disabled{color:var(--dim);border-color:#323b47;cursor:not-allowed}
+.modes{display:flex;justify-content:center;gap:14px;margin-top:20px}
 .motors{display:flex;justify-content:center;gap:28px;margin-top:16px;color:var(--muted);font-size:13px;white-space:nowrap}
 .motors span{color:var(--text);font-variant-numeric:tabular-nums}
 
@@ -124,12 +119,12 @@ button.wbtn:hover,a.wbtn:hover{color:var(--text);background:#ffffff10}
 
 /* e-stop */
 .actions{display:flex;gap:12px}
-.estop{flex:1;min-height:36px;background:var(--estop);color:#f3e9e4;letter-spacing:.06em}
+.estop{flex:1;min-height:44px;background:var(--estop);color:#f3e9e4;letter-spacing:.06em}
 .estop:hover{filter:brightness(1.12)}
 .estop:active{filter:brightness(.9)}
 .estop.latched{animation:latch 1s steps(1) infinite}
 @keyframes latch{50%{background:#7d2f2c}}
-.reset{border:1px solid var(--dim);color:var(--dim);min-width:120px}
+.reset{border-color:#323b47;color:var(--dim);min-width:120px}
 .reset:not(:disabled){border-color:var(--rule);color:var(--rule);animation:blink 1.2s steps(1) infinite}
 .reset:not(:disabled):hover{background:var(--rule);color:var(--desk);animation:none}
 .reset:disabled{cursor:not-allowed}
@@ -146,7 +141,7 @@ input::placeholder{color:var(--dim)}
 .btns{display:flex;gap:24px;margin-top:6px}
 .keys{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px 20px}
 kbd{font:inherit;color:var(--rule)}
-kbd::before{content:"<"}kbd::after{content:">"}
+kbd{border:1px solid #4a5462;padding:0 6px}
 
 /* ---------- login & toast ---------- */
 .login{position:fixed;inset:0;background:var(--desk);display:grid;place-items:center;z-index:20;padding:16px}
@@ -154,33 +149,30 @@ kbd::before{content:"<"}kbd::after{content:">"}
 .login p{margin:0}
 .login .tbtn{justify-self:start}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:30px;background:var(--surface);border:1px solid var(--rule);padding:6px 16px;z-index:30;max-width:90vw}
-.toast::before{content:"> ";color:var(--rule)}
 
 /* ---------- responsive ---------- */
 @media (max-width:1020px){
   .dash{grid-template-columns:1fr;grid-template-areas:"cam" "status" "drive" "log" "act"}
   .video{height:auto;aspect-ratio:16/9;min-height:0}
-  .title{padding:0 90px 0 16px;text-align:left;width:100%}
-  .titlebar{justify-content:flex-start}
 }
 @media (max-width:700px){
   body{font-size:14px}
-  .sysbar{padding:0 16px}
-  #clock-date,.sys-clock{font-size:12px}.sys-clock{display:none}
-  .window{margin:6px 0 0;border-left:0;border-right:0;box-shadow:none}
-  .view{padding:22px 16px 16px}
+  .app{padding:0 16px}
+  .brand span,#clock-date,#btn-fullscreen{display:none}
+  .topbar{gap:10px}.top-right{gap:12px}
+  .view{padding:22px 0 16px}
   .dash{gap:22px}
   .cam{padding:18px 8px 10px}
   .rec{right:16px}.vid-full{left:16px}.dist{left:18px;bottom:12px}.auto-chip{right:14px;bottom:auto;top:40px}
   .box{padding:20px 14px 14px}
-  .dpad{gap:10px 14px}
-  .dir{min-height:48px;padding:0 10px}
+  .dpad{gap:8px}
+  .dir{min-height:48px;min-width:84px;padding:0 10px}
   .mode{min-height:44px}
   .modes{gap:20px}
   .motors{flex-direction:column;align-items:center;gap:2px}
   .actions{position:fixed;left:16px;right:16px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:9;background:var(--surface);gap:8px}
   .estop{min-height:56px}
   .reset{min-width:88px;background:var(--surface)}
-  .statusline{flex-direction:column;gap:6px;padding:4px 16px 96px;font-size:12px}
+  .statusline{flex-direction:column;gap:6px;padding:10px 0 96px;font-size:12px}
   .toast{bottom:84px}
 }

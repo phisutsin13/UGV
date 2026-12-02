@@ -4,33 +4,25 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#1a2330">
-  <title>ugv-control.sh</title>
+  <title>UGV Control</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap">
-  <link rel="stylesheet" href="/static/style.css?v=4">
+  <link rel="stylesheet" href="/static/style.css?v=5">
 </head>
 <body>
 
-<!-- แถบระบบด้านบน (เหมือนเดสก์ท็อป linux) -->
-<header class="sysbar">
-  <span class="sys-left"><i class="sys-mark"></i><span id="sim-badge" class="badge" hidden>SIMULATION</span></span>
-  <span class="sys-clock"><span id="clock-date">----------</span>, <span id="clock-time">--:--</span></span>
-  <span class="sys-right">
-    <svg class="wifi" id="wifi-ico" viewBox="0 0 24 24" aria-label="การเชื่อมต่อ"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1.2"/></svg>
-    <span class="batt" id="batt-ico" title="แบตรถ"><i id="batt-fill"></i></span>
-  </span>
-</header>
-
-<main class="window">
-  <div class="titlebar">
-    <span class="title">ugv-control.sh — Terminal — tracked UGV field controller</span>
-    <span class="wctl">
-      <span class="wbtn" aria-hidden="true">–</span>
-      <button class="wbtn" id="btn-fullscreen" aria-label="เต็มจอ">□</button>
-      <a class="wbtn" id="btn-close" href="#live" aria-label="กลับหน้าหลัก">×</a>
+<main class="app">
+  <header class="topbar">
+    <a href="#live" class="brand">UGV CONTROL <span>tracked field controller</span></a>
+    <span id="sim-badge" class="badge" hidden>SIMULATION</span>
+    <span class="top-right">
+      <svg class="wifi" id="wifi-ico" viewBox="0 0 24 24" aria-label="การเชื่อมต่อ"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1.2"/></svg>
+      <span class="batt" id="batt-ico" title="แบตรถ"><i id="batt-fill"></i></span>
+      <span class="clock"><span id="clock-date">----------</span> <span id="clock-time">--:--</span></span>
+      <button class="tbtn" id="btn-fullscreen" aria-label="เต็มจอ">FULL</button>
     </span>
-  </div>
+  </header>
 
   <!-- ================= DASHBOARD ================= -->
   <section class="view dash" id="view-dash">
@@ -41,8 +33,8 @@
         <span class="crn tl"></span><span class="crn tr"></span><span class="crn bl"></span><span class="crn br"></span>
         <div id="no-cam" class="overlay" hidden>-- NO SIGNAL --<small>camera offline</small></div>
         <div class="rec"><i></i><span id="rec-label">LIVE</span><b id="rec-time">00:00:00</b></div>
-        <button class="vid-full" id="btn-video-full" aria-label="ขยายภาพกล้อง">[ ⤢ ]</button>
-        <div id="pir-alert" class="pir" hidden>[ ! ] MOTION DETECTED</div>
+        <button class="vid-full" id="btn-video-full" aria-label="ขยายภาพกล้อง">⤢ full</button>
+        <div id="pir-alert" class="pir" hidden>! MOTION DETECTED</div>
         <div id="auto-chip" class="auto-chip" hidden>AUTO: <b id="auto-phase">-</b> <em id="auto-reason"></em></div>
         <div class="dist" id="dist-box">
           <div>DIST FRONT: <span id="dist">--</span></div>
@@ -74,15 +66,15 @@
     <div class="box drive">
       <h2>Drive</h2>
       <div class="dpad" id="dpad" aria-label="ปุ่มบังคับ (กดค้าง)">
-        <button class="dir up" data-l="1" data-r="1" aria-label="เดินหน้า">[ ▲ W ]</button>
-        <button class="dir left" data-l="-0.7" data-r="0.7" aria-label="เลี้ยวซ้าย">[ ◀ A ]</button>
-        <button class="dir stop" data-l="0" data-r="0" aria-label="หยุด">[ ■ STOP ]</button>
-        <button class="dir right" data-l="0.7" data-r="-0.7" aria-label="เลี้ยวขวา">[ ▶ D ]</button>
-        <button class="dir down" data-l="-1" data-r="-1" aria-label="ถอย">[ ▼ S ]</button>
+        <button class="dir up" data-l="1" data-r="1" aria-label="เดินหน้า">▲ W</button>
+        <button class="dir left" data-l="-0.7" data-r="0.7" aria-label="เลี้ยวซ้าย">◀ A</button>
+        <button class="dir stop" data-l="0" data-r="0" aria-label="หยุด">■ STOP</button>
+        <button class="dir right" data-l="0.7" data-r="-0.7" aria-label="เลี้ยวขวา">▶ D</button>
+        <button class="dir down" data-l="-1" data-r="-1" aria-label="ถอย">▼ S</button>
       </div>
       <div class="modes" role="group" aria-label="โหมด">
-        <button id="btn-manual" class="mode" data-mode="manual">[ MANUAL ]</button>
-        <button id="btn-auto" class="mode" data-mode="auto">[ AUTO ]</button>
+        <button id="btn-manual" class="mode" data-mode="manual">MANUAL</button>
+        <button id="btn-auto" class="mode" data-mode="auto">AUTO</button>
       </div>
       <div class="motors">
         <div>L <span id="m-left">[·····|·····] +0.00</span></div>
@@ -92,13 +84,13 @@
 
     <div class="box log">
       <h2>Live Log</h2>
-      <a href="#logs" class="box-act">[ view all ]</a>
+      <a href="#logs" class="box-act">view all →</a>
       <ul class="log-list" id="log-mini"></ul>
     </div>
 
     <div class="actions">
-      <button id="estop" class="estop" aria-label="หยุดฉุกเฉิน" title="หยุดฉุกเฉิน"><span>[ !! EMERGENCY STOP !! ]</span></button>
-      <button id="reset" class="reset" disabled>[ RESET ]</button>
+      <button id="estop" class="estop" aria-label="หยุดฉุกเฉิน" title="หยุดฉุกเฉิน"><span>EMERGENCY STOP</span></button>
+      <button id="reset" class="reset" disabled>RESET</button>
     </div>
   </section>
 
@@ -106,7 +98,7 @@
   <section class="view page" id="view-logs" hidden>
     <div class="box">
       <h2>Event Log</h2>
-      <span class="box-act"><button id="log-clear">[ clear ]</button> <a href="#live">[ back ]</a></span>
+      <span class="box-act"><button id="log-clear">clear</button> · <a href="#live">← back</a></span>
       <ul class="log-list full" id="log-full"></ul>
     </div>
   </section>
@@ -115,7 +107,7 @@
   <section class="view page" id="view-settings" hidden>
     <div class="box devices" id="devices">
       <h2>Devices</h2>
-      <a href="#live" class="box-act">[ back ]</a>
+      <a href="#live" class="box-act">← back</a>
       <p id="dev-status" class="muted"></p>
       <p id="dev-sim" class="muted" hidden>อยู่ในโหมดจำลอง — ไม่ต้องตั้งค่า IP (ตั้ง <code>UGV_SIMULATION=false</code> ใน <code>.env</code> เพื่อใช้รถจริง)</p>
       <div id="dev-form">
@@ -125,7 +117,7 @@
         <label class="row"><span>sensor&nbsp;&nbsp;&nbsp;&gt;</span>
           <input id="dev-sensor" placeholder="http://192.168.43.60 (ว่าง = ค้นหาเอง)" autocomplete="off">
         </label>
-        <div class="btns"><button id="dev-save" class="tbtn">[ บันทึก IP ]</button><button id="dev-scan" class="tbtn">[ ค้นหาอุปกรณ์ ]</button></div>
+        <div class="btns"><button id="dev-save" class="tbtn">บันทึก IP</button><button id="dev-scan" class="tbtn">ค้นหาอุปกรณ์</button></div>
       </div>
     </div>
     <div class="box">
@@ -152,15 +144,15 @@
 <div id="login" class="login" hidden>
   <form id="login-form" class="box">
     <h2>Login</h2>
-    <p class="muted">ugv-control.sh — ใส่รหัสผ่าน</p>
+    <p class="muted">UGV Control — ใส่รหัสผ่าน</p>
     <label class="row"><span>password&nbsp;&gt;</span>
       <input id="login-pw" type="password" autocomplete="current-password" required>
     </label>
-    <button type="submit" class="tbtn">[ เข้าสู่ระบบ ]</button>
+    <button type="submit" class="tbtn">เข้าสู่ระบบ</button>
     <p id="login-err" class="red" hidden></p>
   </form>
 </div>
 <div id="toast" class="toast" hidden></div>
-<script src="/static/app.js?v=4"></script>
+<script src="/static/app.js?v=5"></script>
 </body>
 </html>
