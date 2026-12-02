@@ -152,7 +152,7 @@ kbd{border:1px solid #4a5462;padding:0 6px}
 
 /* ---------- responsive ---------- */
 @media (max-width:1020px){
-  .dash{grid-template-columns:1fr;grid-template-areas:"cam" "status" "drive" "log" "act"}
+  .dash{grid-template-columns:1fr;grid-template-areas:"cam" "act" "status" "drive" "log"}
   .video{height:auto;aspect-ratio:16/9;min-height:0}
 }
 @media (max-width:700px){
@@ -170,9 +170,9 @@ kbd{border:1px solid #4a5462;padding:0 6px}
   .mode{min-height:44px}
   .modes{gap:20px}
   .motors{flex-direction:column;align-items:center;gap:2px}
-  .actions{position:fixed;left:16px;right:16px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:9;background:var(--surface);gap:8px}
+  .actions{gap:8px}
   .estop{min-height:56px}
   .reset{min-width:88px;background:var(--surface)}
-  .statusline{flex-direction:column;gap:6px;padding:10px 0 96px;font-size:12px}
-  .toast{bottom:84px}
+  .statusline{flex-direction:column;gap:6px;padding:10px 0 20px;font-size:12px}
+  .toast{bottom:20px}
 }
