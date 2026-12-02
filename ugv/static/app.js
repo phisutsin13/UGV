@@ -116,7 +116,6 @@ function setDot(id, on) {
 function setServer(on) {
   setDot("l-server", on);
   $("ws-text").textContent = on ? "ws ok" : "ws down";
-  $("wifi-ico").classList.toggle("off", !on);
   if (!on) $("latency").textContent = "--";
 }
 
@@ -179,19 +178,14 @@ function render(s) {
   // ค่ารถ
   const v = s.vehicle || {};
   const bv = v.battery_v;
-  const batt = $("batt-ico");
   if (bv != null) {
     const pct = Math.max(0, Math.min(1, (bv - BATT_MIN_V) / (BATT_MAX_V - BATT_MIN_V)));
     const lvl = pct < 0.15 ? "bad" : pct < 0.35 ? "warn" : "";
     $("battery").textContent = `${bv.toFixed(2)} V  ${blocks(pct, 8)} ${Math.round(pct * 100)}%`;
     $("battery").className = lvl;
-    $("batt-fill").style.width = Math.max(pct * 100, 6) + "%";
-    batt.className = "batt " + lvl;
   } else {
     $("battery").textContent = "n/a";
     $("battery").className = "gray";
-    $("batt-fill").style.width = "0";
-    batt.className = "batt gray";
   }
   $("roll").textContent = fmtDeg(v.roll);
   $("pitch").textContent = fmtDeg(v.pitch);
